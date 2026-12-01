@@ -1,8 +1,8 @@
-# PulsoVet
+# PreludeIA
 
-Demonstração navegável do PulsoVet, uma ferramenta de inteligência de mercado veterinário com IA: você pergunta em linguagem comum e recebe um parecer de viabilidade com mercado, crescimento, concorrentes e retorno do investimento.
+Demonstração navegável do PreludeIA, uma ferramenta de inteligência de mercado veterinário com IA: você pergunta em linguagem comum e recebe um parecer de viabilidade com mercado, crescimento, concorrentes e retorno do investimento.
 
-**Abrir a demonstração:** https://romuload.github.io/pulsovet/
+**Abrir a demonstração:** https://romuload.github.io/preludeia/
 
 ## O que dá para fazer
 
