@@ -154,7 +154,7 @@ body.busy .orb{--beat:.9s;--spin:1.8s}
 
 /* conversa */
 .chat{display:flex;flex-direction:column;min-height:0;min-width:0}
-.scroll{flex:1;overflow:auto;min-height:0}
+.scroll{flex:1;overflow-x:hidden;overflow-y:auto;min-height:0}
 .home{max-width:760px;margin:0 auto;padding:9vh 32px 32px;display:grid;gap:24px}
 .home{justify-items:center;text-align:center}
 .home>.orb{--s:60px;margin:0 auto 6px}
@@ -240,7 +240,7 @@ body.busy .orb{--beat:.9s;--spin:1.8s}
 .dock-note{font-size:12px;color:var(--ink-2);text-align:center;margin-top:8px}
 
 /* parecer */
-.doc{background:var(--glass-strong);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);border:1px solid var(--glass-line);border-radius:var(--r-p);box-shadow:var(--lift);overflow:auto;min-height:0;min-width:0}
+.doc{background:var(--glass-strong);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);border:1px solid var(--glass-line);border-radius:var(--r-p);box-shadow:var(--lift);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;min-height:0;min-width:0}
 .doc-head{position:sticky;top:0;z-index:3;background:var(--glass-strong);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 32px;border-bottom:1px solid var(--line)}
 .seg{display:inline-flex;background:var(--sunk);border-radius:var(--r-c);padding:3px;gap:2px}
 .seg button{border:0;background:none;border-radius:4px;padding:0 12px;height:28px;font-size:var(--t13);font-weight:500;color:var(--ink-2)}
@@ -254,7 +254,7 @@ body.busy .orb{--beat:.9s;--spin:1.8s}
 .btn.primary:hover{opacity:.9;background:var(--ink)}
 .back{display:none}
 .paper{max-width:860px;padding:32px 32px 64px;display:grid;gap:56px;position:relative}
-.paper::before{content:"";position:absolute;left:0;right:-40%;top:-60px;height:340px;pointer-events:none;
+.paper::before{content:"";position:absolute;left:0;right:0;top:-60px;height:340px;pointer-events:none;
   background:radial-gradient(40% 70% at 18% 30%,color-mix(in srgb,var(--aura-1) 22%,transparent),transparent 70%),radial-gradient(36% 60% at 62% 10%,color-mix(in srgb,var(--aura-2) 26%,transparent),transparent 70%),radial-gradient(40% 70% at 95% 40%,color-mix(in srgb,var(--aura-3) 22%,transparent),transparent 70%);filter:blur(10px)}
 .paper>*{position:relative}
 .lead{display:grid;gap:16px}
