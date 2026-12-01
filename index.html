@@ -6,8 +6,8 @@
 <meta name="description" content="Demonstração do PulsoVet: inteligência de mercado veterinário com IA. Exemplo de vacina para bovinos com dados do IBGE e do Comex Stat.">
 <meta property="og:title" content="PulsoVet">
 <meta property="og:description" content="Demonstração do PulsoVet: inteligência de mercado veterinário com IA. Exemplo de vacina para bovinos com dados do IBGE e do Comex Stat.">
-<meta name="theme-color" content="#F6F7F5">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23121614'/%3E%3Cpath d='M4 15h5l2-6 3 11 3-8 2 3h5' fill='none' stroke='%23C2255C' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F7F5F6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF9152'/%3E%3Cstop offset='.5' stop-color='%23EC6F9C'/%3E%3Cstop offset='1' stop-color='%23C2255C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='14' cy='14' r='9.5' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3C/svg%3E">
 <title>PulsoVet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
@@ -16,8 +16,8 @@
    Abaixo de 1180 o parecer cobre a conversa; abaixo de 760 a barra vira gaveta.
    Cor: interface neutra; Eosina só em dado, seleção e no campo de pergunta. */
 :root{
-  --ground:#F6F7F5; --surface:#FFFFFF; --sunk:#EEF0ED; --hover:#E8EBE7; --active:#E3E6E2;
-  --ink:#121614; --ink-2:#575F5A; --ink-3:#7C847F; --line:#E1E4E0; --rule:#D3D8D2;
+  --ground:#F7F5F6; --surface:#FFFFFF; --sunk:#F1EDEF; --hover:#EAE5E7; --active:#E4DEE1;
+  --ink:#1B1619; --ink-2:#5B5056; --ink-3:#6D6268; --line:#E8E1E4; --rule:#D9D0D4;
   --hue:#C2255C; --hue-soft:#F7E3EA; --hue-ink:#FFFFFF; --hue-glow:#F59BBB; --neg:#B54708;
   --f:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --t13:13px; --t15:15px; --t16:16px; --t20:20px; --t24:24px; --t32:32px;
@@ -27,12 +27,12 @@
   --aura-1:#EC77A2; --aura-2:#FFC0A0; --aura-3:#9CD0F0; --aura-o:.5;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --ground:#0F1211;--surface:#161A18;--sunk:#1C211F;--hover:#222826;--active:#28302C;
-  --ink:#E9ECEA;--ink-2:#A6AEA9;--ink-3:#7F8883;--line:#262C29;--rule:#323A36;
-  --hue:#EF5F8E;--hue-soft:#3A1A26;--hue-ink:#14090D;--hue-glow:#FFB3CC;--neg:#F0A15E;--glass:rgba(26,30,28,.55);--glass-strong:rgba(24,28,26,.82);--glass-line:rgba(255,255,255,.07);--lift:0 1px 0 rgba(255,255,255,.04) inset,0 16px 48px -20px rgba(0,0,0,.6);--aura-1:#B0285A;--aura-2:#8A4A35;--aura-3:#1F4E6E;--aura-o:.5;color-scheme:dark}}
-:root[data-theme="dark"]{--ground:#0F1211;--surface:#161A18;--sunk:#1C211F;--hover:#222826;--active:#28302C;
-  --ink:#E9ECEA;--ink-2:#A6AEA9;--ink-3:#7F8883;--line:#262C29;--rule:#323A36;
-  --hue:#EF5F8E;--hue-soft:#3A1A26;--hue-ink:#14090D;--hue-glow:#FFB3CC;--neg:#F0A15E;--glass:rgba(26,30,28,.55);--glass-strong:rgba(24,28,26,.82);--glass-line:rgba(255,255,255,.07);--lift:0 1px 0 rgba(255,255,255,.04) inset,0 16px 48px -20px rgba(0,0,0,.6);--aura-1:#B0285A;--aura-2:#8A4A35;--aura-3:#1F4E6E;--aura-o:.5;color-scheme:dark}
+  --ground:#121011;--surface:#1A1618;--sunk:#221D20;--hover:#2A2427;--active:#302A2D;
+  --ink:#EFE9EC;--ink-2:#B9AEB3;--ink-3:#9A8E94;--line:#2E272A;--rule:#3C3438;
+  --hue:#EF5F8E;--hue-soft:#3A1A26;--hue-ink:#14090D;--hue-glow:#FFB3CC;--neg:#F0A15E;--glass:rgba(32,26,29,.55);--glass-strong:rgba(28,23,26,.84);--glass-line:rgba(255,255,255,.07);--lift:0 1px 0 rgba(255,255,255,.04) inset,0 16px 48px -20px rgba(0,0,0,.6);--aura-1:#B0285A;--aura-2:#8A4A35;--aura-3:#1F4E6E;--aura-o:.5;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#121011;--surface:#1A1618;--sunk:#221D20;--hover:#2A2427;--active:#302A2D;
+  --ink:#EFE9EC;--ink-2:#B9AEB3;--ink-3:#9A8E94;--line:#2E272A;--rule:#3C3438;
+  --hue:#EF5F8E;--hue-soft:#3A1A26;--hue-ink:#14090D;--hue-glow:#FFB3CC;--neg:#F0A15E;--glass:rgba(32,26,29,.55);--glass-strong:rgba(28,23,26,.84);--glass-line:rgba(255,255,255,.07);--lift:0 1px 0 rgba(255,255,255,.04) inset,0 16px 48px -20px rgba(0,0,0,.6);--aura-1:#B0285A;--aura-2:#8A4A35;--aura-3:#1F4E6E;--aura-o:.5;color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -71,6 +71,16 @@ body.busy .aura i:nth-child(1){transform:scale(1.12)}
 
 /* barra lateral */
 .side{display:flex;flex-direction:column;gap:20px;padding:20px 12px 16px;min-height:0;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);border:1px solid var(--glass-line);border-radius:var(--r-p);box-shadow:var(--lift)}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.theme-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--glass-line);background:var(--glass);display:grid;place-items:center;flex:none;transition:background .15s,transform .1s}
+.theme-btn:hover{background:var(--glass-strong)}
+.theme-btn:active{transform:scale(.94)}
+.theme-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn .moon{display:none}
+:root[data-theme="dark"] .theme-btn .sun{display:none}
+:root[data-theme="dark"] .theme-btn .moon{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .theme-btn .sun{display:none}:root:not([data-theme="light"]) .theme-btn .moon{display:block}}
+html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .35s,color .35s,border-color .35s,box-shadow .35s!important}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px;font-weight:700;font-size:18px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
 .brand svg{width:28px;height:28px;flex:none}
 .new{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:var(--r-c);border:1px solid var(--rule);background:var(--surface);font-weight:600;font-size:var(--t15);transition:background .12s}
@@ -91,10 +101,50 @@ body.busy .aura i:nth-child(1){transform:scale(1.12)}
 .main.split{grid-template-columns:440px minmax(0,1fr);gap:12px}
 .bar{display:none}
 
+
+/* símbolo do PulsoVet: anel de vidro. Uma luz em Eosina, pêssego e framboesa gira por trás
+   do vidro fosco; o vidro tem borda clara, reflexo no alto e sombra interna. Respira como um pulso. */
+.orb{--s:60px;--beat:2.6s;--spin:7s;--g1:.72;--g2:.10;--g3:.30;--rim:.85;
+  position:relative;display:inline-block;width:var(--s);height:var(--s);flex:none;isolation:isolate;animation:breathe var(--beat) ease-in-out infinite}
+.orb::before{content:"";position:absolute;inset:-38%;border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--hue) 28%,transparent),color-mix(in srgb,var(--aura-2) 14%,transparent) 60%,transparent);filter:blur(6px);animation:halo var(--beat) ease-in-out infinite}
+.orb>span{position:absolute;border-radius:50%;pointer-events:none}
+.orb .glow{inset:6%;background:conic-gradient(from 0deg,#C2255C,#FF9152,#FFD2B8,#EC6F9C,#7E1046,#C2255C);filter:blur(calc(var(--s)*.09));
+  -webkit-mask:radial-gradient(circle closest-side,transparent 42%,#000 64%);mask:radial-gradient(circle closest-side,transparent 42%,#000 64%);animation:spin var(--spin) linear infinite}
+.orb .ring{inset:0;
+  background:linear-gradient(145deg,rgba(255,255,255,var(--g1)),rgba(255,255,255,var(--g2)) 48%,rgba(255,255,255,var(--g3)));
+  -webkit-backdrop-filter:blur(calc(var(--s)*.07)) saturate(180%);backdrop-filter:blur(calc(var(--s)*.07)) saturate(180%);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 57%,#000 59.5%);mask:radial-gradient(circle closest-side,transparent 57%,#000 59.5%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,var(--rim)),inset 0 calc(var(--s)*.05) calc(var(--s)*.07) rgba(255,255,255,.55),inset 0 calc(var(--s)*-.06) calc(var(--s)*.09) rgba(126,16,70,.30)}
+.orb .r2{inset:9%;opacity:.75;animation:orbit2 calc(var(--spin)*1.6) linear infinite}
+.orb .rim{inset:20.5%;box-shadow:0 0 0 1px rgba(255,255,255,calc(var(--rim)*.7)),inset 0 calc(var(--s)*-.03) calc(var(--s)*.05) rgba(255,255,255,.35)}
+.orb .shine{inset:4%;background:radial-gradient(46% 30% at 32% 16%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 60%,#000 62%);mask:radial-gradient(circle closest-side,transparent 60%,#000 62%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes orbit2{from{transform:rotate(0) translateX(4%) rotate(0)}to{transform:rotate(360deg) translateX(4%) rotate(-360deg)}}
+@keyframes breathe{0%,40%,100%{transform:scale(1)}8%{transform:scale(1.06)}16%{transform:scale(.99)}24%{transform:scale(1.03)}}
+@keyframes halo{0%,40%,100%{opacity:.7;transform:scale(1)}10%{opacity:1;transform:scale(1.08)}}
+body.busy .orb{--beat:.9s;--spin:1.8s}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .orb{--g1:.34;--g2:.04;--g3:.14;--rim:.45}}
+:root[data-theme="dark"] .orb{--g1:.34;--g2:.04;--g3:.14;--rim:.45}
+.orb.mini{--s:22px;animation:none}
+.orb.mini::before,.orb.mini .r2{display:none}
+.orb.mini .glow{animation:none}
+.orb.brand-orb{--s:28px}
+.orb.sm{--s:36px}
+.msg-ai.thinking{display:flex;gap:16px;align-items:center}
+@media (prefers-reduced-motion:reduce){.orb,.orb::before,.orb>span{animation:none!important}}
+
 /* conversa */
 .chat{display:flex;flex-direction:column;min-height:0;min-width:0}
 .scroll{flex:1;overflow:auto;min-height:0}
-.home{max-width:760px;margin:0 auto;padding:14vh 32px 32px;display:grid;gap:24px}
+.home{max-width:760px;margin:0 auto;padding:9vh 32px 32px;display:grid;gap:24px}
+.home{justify-items:center;text-align:center}
+.home>.orb{--s:60px;margin:0 auto 6px}
+.home .sub{margin-inline:auto}
+.home>form,.home>.examples,.home>.cover{width:100%}
+.home .examples h2{text-align:center}
+.home .cover{text-align:left}
 .home h1{font-size:40px;line-height:1.08;letter-spacing:-.03em;font-weight:600}
 .home .sub{color:var(--ink-2);max-width:600px;margin-top:-12px}
 .examples{display:grid;gap:8px;margin-top:16px}
@@ -169,7 +219,7 @@ body.busy .aura i:nth-child(1){transform:scale(1.12)}
 .send:disabled{opacity:.35;cursor:default}
 .send svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 .home .composer textarea{min-height:72px}
-.dock-note{font-size:12px;color:var(--ink-3);text-align:center;margin-top:8px}
+.dock-note{font-size:12px;color:var(--ink-2);text-align:center;margin-top:8px}
 
 /* parecer */
 .doc{background:var(--glass-strong);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);border:1px solid var(--glass-line);border-radius:var(--r-p);box-shadow:var(--lift);overflow:auto;min-height:0;min-width:0}
@@ -200,7 +250,7 @@ body.busy .aura i:nth-child(1){transform:scale(1.12)}
 .fig .lbl{font-size:var(--t13);color:var(--ink-2)}
 .fig b{font-size:var(--t24);font-weight:600;letter-spacing:-.02em;line-height:1.15}
 .fig.main b{font-size:var(--t32);color:var(--hue)}
-.fig .src{font-size:12px;color:var(--ink-3)}
+.fig .src{font-size:12px;color:var(--ink-2)}
 
 .sec{display:grid;gap:16px;scroll-margin-top:72px}
 .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
@@ -336,7 +386,8 @@ dialog::backdrop{background:rgba(10,12,11,.45)}
   .bar .menu{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:var(--r-c)}
   .bar .menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75}
   .bar .brand{padding:0}
-  .bar .plus{margin-left:auto;height:40px}
+  .bar .theme-btn{margin-left:auto;width:40px;height:40px}
+  .bar .plus{height:40px}
   .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);background:var(--glass-strong);border-radius:0 var(--r-p) var(--r-p) 0;z-index:30;transform:translateX(-102%);transition:transform .22s ease;padding-top:max(20px,env(safe-area-inset-top,0px))}
   .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.32)}
   .home{padding:28px 16px 16px;gap:20px}
@@ -373,12 +424,16 @@ dialog::backdrop{background:rgba(10,12,11,.45)}
 <div class="app">
   <div class="bar">
     <button class="menu" id="menuBtn" aria-label="Abrir análises" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <span class="brand" aria-hidden="true"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="6" fill="var(--ink)"/><path d="M4 15h5l2-6 3 11 3-8 2 3h5" fill="none" stroke="var(--hue)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>PulsoVet</span>
+    <span class="brand" aria-hidden="true"><span class="orb mini brand-orb" aria-hidden="true"><span class="glow"></span><span class="ring"></span><span class="ring r2"></span><span class="rim"></span><span class="shine"></span></span>PulsoVet</span>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="Mudar para o tema escuro"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="btn plus" id="newTop"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Nova</button>
   </div>
 
   <aside class="side" id="side" aria-label="Análises">
-    <a class="brand" href="#" id="homeLink"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--ink)"/><path d="M4 15h5l2-6 3 11 3-8 2 3h5" fill="none" stroke="var(--hue)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>PulsoVet</a>
+    <div class="side-top">
+<a class="brand" href="#" id="homeLink"><span class="orb mini brand-orb" aria-hidden="true"><span class="glow"></span><span class="ring"></span><span class="ring r2"></span><span class="rim"></span><span class="shine"></span></span>PulsoVet</a>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="Mudar para o tema escuro"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
     <button class="new" id="newBtn"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Nova análise</button>
     <div class="threads"><h2>Análises</h2><div id="threadList"></div></div>
     <div class="base"><b>Dados públicos</b><span>Rebanho bovino · IBGE 2021–2025</span><span>Importação de vacinas · Comex Stat 2021–2025</span></div>
@@ -388,6 +443,7 @@ dialog::backdrop{background:rgba(10,12,11,.45)}
     <section class="chat" aria-label="Conversa">
       <div class="scroll" id="scroll">
         <div class="home" id="home">
+          <span class="orb" aria-hidden="true"><span class="glow"></span><span class="ring"></span><span class="ring r2"></span><span class="rim"></span><span class="shine"></span></span>
           <h1>Mercado veterinário</h1>
           <p class="sub">Pergunte onde está o espaço para um produto, como o mercado cresce, quem já vende e em quanto tempo o investimento volta.</p>
           <form class="composer" id="homeForm">
@@ -682,10 +738,19 @@ function drawCharts(){
   if(a)a.innerHTML=cols(IMPORT_ANO.map(v=>v/1e6),ANOS,{W:fitW(a,420),fmt:v=>nf(0).format(v),unit:"US$ mi",hi:4,aria:"Importação de vacinas veterinárias de 2021 a 2025, de US$ 147 milhões a US$ 284 milhões"});
   if(b)b.innerHTML=cols(ANOS.map((_,i)=>sum(REBANHO.map(r=>r[2][i]))/1e6),ANOS,{W:fitW(b,420),fmt:(v,ann)=>ann?nf(1).format(v):nf(0).format(v),unit:"mi",hi:4,aria:"Rebanho bovino de 2021 a 2025, entre 224,6 e 238,6 milhões de cabeças"});
 }
+function tileInk(k){
+  const cs=getComputedStyle(document.documentElement),cv=document.createElement("canvas").getContext("2d");
+  const rgb=c=>{cv.fillStyle="#000";cv.fillStyle=c.trim();const h=cv.fillStyle;return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))};
+  const hu=rgb(cs.getPropertyValue("--hue")),su=rgb(cs.getPropertyValue("--surface")),ink=[27,22,25];
+  const mix=hu.map((v,i)=>v*k/100+su[i]*(1-k/100));
+  const L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+  const r=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  return r([255,255,255],mix)>=r(ink,mix)?"#fff":"#1B1619";
+}
 function renderMapa(){
   const est=todos(),mx=Math.max(...est.map(e=>e.falta));
-  $("#tiles").innerHTML=est.map(e=>{const [c,r]=TILE[e.sigla],k=Math.round(8+92*Math.sqrt(e.falta/mx));
-    return `<button class="tile" style="grid-column:${c+1};grid-row:${r+1};background:color-mix(in srgb,var(--hue) ${k}%,var(--surface));color:${k>55?"var(--hue-ink)":"var(--ink)"}" aria-pressed="${ALVO.includes(e.sigla)}" data-uf="${e.sigla}" aria-label="${e.nome}: ${mi(e.falta)} doses que faltam">${e.sigla}</button>`}).join("");
+  $("#tiles").innerHTML=est.map(e=>{const [c,r]=TILE[e.sigla];let k=Math.round(8+92*Math.sqrt(e.falta/mx));if(k>=77&&k<=86)k=k>=82?88:76; // 77–86% não tem letra com contraste 4,5:1
+    return `<button class="tile" style="grid-column:${c+1};grid-row:${r+1};background:color-mix(in srgb,var(--hue) ${k}%,var(--surface));color:${tileInk(k)}" aria-pressed="${ALVO.includes(e.sigla)}" data-uf="${e.sigla}" aria-label="${e.nome}: ${mi(e.falta)} doses que faltam">${e.sigla}</button>`}).join("");
   const top=porFalta().slice(0,8),m2=top[0].falta;
   $("#rankBody").innerHTML=top.map(e=>`<tr data-uf="${e.sigla}" aria-selected="${ALVO.includes(e.sigla)}"><td>${e.nome}</td><td>${mi(e.reb)}</td><td>${pctp(e.cob*100)}</td><td>${mi(e.falta)}</td><td class="bar-cell"><i style="width:${(e.falta/m2*100).toFixed(1)}%"></i></td></tr>`).join("");
   $("#picked").innerHTML=ALVO.length?`Escolhidos: <b>${lista(nomes(ALVO))}</b>`:"Nenhum estado escolhido";
@@ -769,6 +834,7 @@ $("#argusClose").addEventListener("click",()=>$("#argus").close());
 $("#argusCopy").addEventListener("click",()=>copiar(briefing().map(r=>r.join(": ")).join("\n"),"Briefing copiado."));
 
 /* ---------- conversa ---------- */
+const ORB_SM=`<span class="orb sm" aria-hidden="true"><span class="glow"></span><span class="ring"></span><span class="ring r2"></span><span class="rim"></span><span class="shine"></span></span>`;
 const STEPS=["Entendendo a pergunta","Lendo o rebanho bovino do IBGE","Lendo importações no Comex Stat","Estimando vendas por estado","Montando o parecer"];
 function traceHTML(){
   const t=porFalta().slice(0,3);
@@ -784,7 +850,7 @@ function traceHTML(){
 function answerHTML(){
   const sim=simular(P),t=porFalta().slice(0,3);
   return `<div class="msg-ai">
-    <span class="who"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--ink)"/><path d="M4 15h5l2-6 3 11 3-8 2 3h5" fill="none" stroke="var(--hue)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>PulsoVet</span>
+    <span class="who"><span class="orb mini" aria-hidden="true"><span class="glow"></span><span class="ring"></span><span class="ring r2"></span><span class="rim"></span><span class="shine"></span></span>PulsoVet</span>
     <p>O Brasil tem <b>${nf(1).format(rebanhoBR/1e6)} milhões de bovinos</b> (IBGE, 2025). O maior espaço para uma vacina contra clostridioses está em <b>${lista(nomes(t.map(e=>e.sigla)))}</b>: ${mi(sum(t.map(e=>e.falta)))} doses por ano que o rebanho pede e o mercado ainda não vende, pela cobertura simulada.</p>
     <p>Com as premissas atuais, o investimento volta <b data-ret>${sim.retorno?"no mês "+sim.retorno:"depois de "+H+" meses"}</b>.</p>
     ${traceHTML()}
@@ -806,7 +872,7 @@ function renderThread(){
   const t=store.threads.find(x=>x.id===store.active),home=!t;
   $("#home").hidden=!home;$("#thread").hidden=home;$("#dock").hidden=home;
   if(home){closeDoc();renderThreads();return}
-  $("#thread").innerHTML=t.msgs.map(m=>m.role==="user"?`<p class="msg-user">${esc(m.text)}</p>`:answerHTML()).join("")+(busy?`<div class="msg-ai steps"><ul id="stepList">${STEPS.map((s,i)=>`<li class="${i?"":"now"}">${s}</li>`).join("")}</ul></div>`:"");
+  $("#thread").innerHTML=t.msgs.map(m=>m.role==="user"?`<p class="msg-user">${esc(m.text)}</p>`:answerHTML()).join("")+(busy?`<div class="msg-ai steps thinking">${ORB_SM}<ul id="stepList">${STEPS.map((s,i)=>`<li class="${i?"":"now"}">${s}</li>`).join("")}</ul></div>`:"");
   renderThreads();markOpen();
 }
 const newId=()=>Math.random().toString(36).slice(2,10);
@@ -860,6 +926,21 @@ $("#copyBtn").addEventListener("click",()=>{
   copiar(rows.map(r=>r.join("\t")).join("\n"),"Tabelas copiadas. Cole no Excel.");
 });
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(docOpen&&VIEW==="parecer"&&$("#chImp")){drawCharts();renderResult()}},150)});
+
+
+/* ---------- tema claro e escuro ---------- */
+const TKEY="pulsovet.tema";
+function temaAtual(){const t=document.documentElement.getAttribute("data-theme");return t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+function aplicarTema(t,anim){
+  const r=document.documentElement;
+  if(anim){r.classList.add("theme-anim");setTimeout(()=>r.classList.remove("theme-anim"),400)}
+  r.setAttribute("data-theme",t);
+  if(document.getElementById("tiles"))renderMapa();
+  document.querySelectorAll("[data-theme-toggle]").forEach(b=>b.setAttribute("aria-label",t==="dark"?"Mudar para o tema claro":"Mudar para o tema escuro"));
+}
+try{const t=localStorage.getItem(TKEY);if(t==="dark"||t==="light")aplicarTema(t)}catch(e){}
+aplicarTema(temaAtual());
+document.querySelectorAll("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>{const t=temaAtual()==="dark"?"light":"dark";aplicarTema(t,true);try{localStorage.setItem(TKEY,t)}catch(e){}}));
 
 /* ---------- início ---------- */
 renderThread();
