@@ -93,8 +93,25 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .threads button:hover{background:var(--hover)}
 .threads button[aria-current="true"]{background:var(--active);font-weight:500}
 .threads .empty{padding:8px;font-size:var(--t13);color:var(--ink-2)}
-.base{padding:12px 8px 0;border-top:1px solid var(--line);font-size:var(--t13);color:var(--ink-2);display:grid;gap:2px}
-.base b{color:var(--ink);font-weight:500}
+.base{position:relative;padding-top:10px;border-top:1px solid var(--line);font-size:var(--t13);color:var(--ink-2)}
+.base summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 8px;border-radius:var(--r-c);transition:background .12s}
+.base summary::-webkit-details-marker{display:none}
+.base summary:hover{background:var(--hover);color:var(--ink)}
+.base summary .db{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5}
+.base summary>span:not(.dots){flex:1}
+.base .dots{display:flex;gap:3px}
+.base .dots i{width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.base .dots i.s{background:none;box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+.base .chev{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.75;transition:transform .15s}
+.base[open] .chev{transform:rotate(180deg)}
+.base[open] summary{background:var(--hover);color:var(--ink)}
+.base .pop{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:6;display:grid;gap:10px;padding:14px;border-radius:14px;
+  background:var(--glass-strong);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);border:1px solid var(--glass-line);box-shadow:var(--lift),0 18px 40px -16px rgba(40,20,30,.25)}
+.base .pop b{color:var(--ink);font-weight:600}
+.base ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.base li{display:grid;gap:4px;justify-items:start;line-height:1.4}
+@media (prefers-reduced-motion:no-preference){.base[open] .pop{animation:popin .16s ease-out}}
+@keyframes popin{from{opacity:0;transform:translateY(4px)}}
 
 /* área principal */
 .main{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;position:relative}
@@ -436,7 +453,17 @@ dialog::backdrop{background:rgba(10,12,11,.45)}
     </div>
     <button class="new" id="newBtn"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Nova análise</button>
     <div class="threads"><h2>Análises</h2><div id="threadList"></div></div>
-    <div class="base"><b>Dados públicos</b><span>Rebanho bovino · IBGE 2021–2025</span><span>Importação de vacinas · Comex Stat 2021–2025</span></div>
+    <details class="base" id="fontesSide">
+      <summary><svg class="db" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="3.5" rx="5.5" ry="2"/><path d="M2.5 3.5v9c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2v-9M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></svg><span>Fontes dos dados</span><span class="dots" aria-hidden="true"><i></i><i></i><i class="s"></i></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg></summary>
+      <div class="pop">
+        <b>Dados usados nas respostas</b>
+        <ul>
+          <li><span class="tag real">IBGE</span><span>Rebanho bovino por estado, 2021 a 2025</span></li>
+          <li><span class="tag real">Comex Stat</span><span>Importação de vacinas veterinárias, 2021 a 2025</span></li>
+          <li><span class="tag sim">Simulado</span><span>Vendas por estado, concorrentes e preços, até conectar as fontes</span></li>
+        </ul>
+      </div>
+    </details>
   </aside>
 
   <div class="main" id="main">
@@ -459,14 +486,6 @@ dialog::backdrop{background:rgba(10,12,11,.45)}
               <button class="ask" data-q="Quem já vende vacina contra clostridioses no Brasil?" data-go="rivais"><b>Quem já vende</b><span>Concorrentes e registros</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
               <button class="ask" data-q="Em quanto tempo recupero o investimento lançando a vacina no Norte?" data-go="retorno"><b>Em quanto tempo volta</b><span>Retorno com o perfil da empresa</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
             </div>
-          </div>
-          <div class="cover">
-            <h2>Dados usados nas respostas</h2>
-            <ul>
-              <li><span class="tag real">IBGE</span>Rebanho bovino por estado, 2021 a 2025</li>
-              <li><span class="tag real">Comex Stat</span>Importação de vacinas veterinárias, 2021 a 2025</li>
-              <li><span class="tag sim">Simulado</span>Vendas por estado, concorrentes e preços, até conectar as fontes</li>
-            </ul>
           </div>
         </div>
         <div class="thread" id="thread" hidden></div>
@@ -927,6 +946,10 @@ $("#copyBtn").addEventListener("click",()=>{
 });
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(docOpen&&VIEW==="parecer"&&$("#chImp")){drawCharts();renderResult()}},150)});
 
+
+/* ---------- fontes recolhidas: fecha ao clicar fora ou com Esc ---------- */
+document.addEventListener("click",e=>{const d=$("#fontesSide");if(d&&d.open&&!d.contains(e.target))d.open=false});
+document.addEventListener("keydown",e=>{const d=$("#fontesSide");if(e.key==="Escape"&&d&&d.open){d.open=false;d.querySelector("summary").focus()}});
 
 /* ---------- tema claro e escuro ---------- */
 const TKEY="pulsovet.tema";
