@@ -158,7 +158,8 @@ body.busy .orb{--beat:.9s;--spin:1.8s}
 .home{max-width:760px;margin:0 auto;padding:9vh 32px 32px;display:grid;gap:24px}
 .home{justify-items:center;text-align:center}
 .home>.orb{--s:60px;margin:0 auto 6px}
-.home .sub{margin-inline:auto}
+.home .sub{margin-inline:auto;max-width:600px;text-wrap:balance}
+.home .hello{font-size:20px;line-height:1.2;color:var(--ink-2);margin-bottom:-14px}
 .home>form,.home>.examples,.home>.cover{width:100%}
 .home .examples h2{text-align:center}
 .home .cover{text-align:left}
@@ -471,20 +472,21 @@ dialog::backdrop{background:rgba(10,12,11,.45)}
       <div class="scroll" id="scroll">
         <div class="home" id="home">
           <span class="orb" aria-hidden="true"><span class="glow"></span><span class="ring"></span><span class="ring r2"></span><span class="rim"></span><span class="shine"></span></span>
-          <h1>Mercado veterinário</h1>
-          <p class="sub">Pergunte onde está o espaço para um produto, como o mercado cresce, quem já vende e em quanto tempo o investimento volta.</p>
+          <p class="hello" id="hello">Olá</p>
+          <h1>Que produto você quer lançar?</h1>
+          <p class="sub">Me conte o produto e a região. Eu cruzo rebanho, importações e vendas e te mostro onde há espaço, quem já vende e quando o investimento volta.</p>
           <form class="composer" id="homeForm">
             <label for="homeInput" class="vh">Sua pergunta</label>
-            <textarea id="homeInput" rows="2" placeholder="Ex.: vale lançar uma vacina contra clostridioses para bovinos?"></textarea>
+            <textarea id="homeInput" rows="2" placeholder="Ex.: quero lançar uma vacina contra clostridioses para bovinos no Norte"></textarea>
             <button class="send" type="submit" aria-label="Perguntar"><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
           </form>
           <div class="examples">
-            <h2>Exemplos prontos</h2>
+            <h2>Ou comece por uma destas perguntas</h2>
             <div class="asks" id="asks">
-              <button class="ask" data-q="Onde está o maior espaço para uma vacina contra clostridioses em bovinos?" data-go="mapa"><b>Onde está o espaço</b><span>Mapa de oportunidade por estado</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-              <button class="ask" data-q="Como o mercado de vacinas para bovinos vem crescendo?" data-go="cresce"><b>Como o mercado cresce</b><span>Rebanho, importação e alertas</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-              <button class="ask" data-q="Quem já vende vacina contra clostridioses no Brasil?" data-go="rivais"><b>Quem já vende</b><span>Concorrentes e registros</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-              <button class="ask" data-q="Em quanto tempo recupero o investimento lançando a vacina no Norte?" data-go="retorno"><b>Em quanto tempo volta</b><span>Retorno com o perfil da empresa</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+              <button class="ask" data-q="Em que estados vale lançar primeiro?" data-go="mapa"><b>Em que estados vale lançar primeiro?</b><span>Estados com mais doses sem venda</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+              <button class="ask" data-q="O mercado de vacinas para bovinos está crescendo?" data-go="cresce"><b>Esse mercado está crescendo?</b><span>Rebanho e importação desde 2021</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+              <button class="ask" data-q="Quem já vende vacina contra clostridioses?" data-go="rivais"><b>Quem já vende essa vacina?</b><span>Concorrentes, participação e registros</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+              <button class="ask" data-q="Em quanto tempo recupero o investimento?" data-go="retorno"><b>Quando o investimento volta?</b><span>Calculado com as premissas da sua empresa</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
             </div>
           </div>
         </div>
@@ -964,6 +966,9 @@ function aplicarTema(t,anim){
 try{const t=localStorage.getItem(TKEY);if(t==="dark"||t==="light")aplicarTema(t)}catch(e){}
 aplicarTema(temaAtual());
 document.querySelectorAll("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>{const t=temaAtual()==="dark"?"light":"dark";aplicarTema(t,true);try{localStorage.setItem(TKEY,t)}catch(e){}}));
+
+/* ---------- saudação pela hora do dia ---------- */
+(()=>{const h=new Date().getHours();$("#hello").textContent=h>=5&&h<12?"Bom dia":h>=12&&h<18?"Boa tarde":"Boa noite"})();
 
 /* ---------- início ---------- */
 renderThread();
