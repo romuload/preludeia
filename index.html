@@ -155,7 +155,9 @@ body.busy .orb{--beat:.9s;--spin:1.8s}
 .orb.mini{--s:22px;animation:none}
 .orb.mini::before,.orb.mini .r2{display:none}
 .orb.mini .glow{animation:none}
-.orb.brand-orb{--s:28px}
+.orb.brand-orb{--s:28px;animation:breathe var(--beat) ease-in-out infinite}
+.orb.brand-orb .glow{animation:spin var(--spin) linear infinite}
+.orb.brand-orb::before{display:block;inset:-30%;filter:blur(4px)}
 .orb.sm{--s:36px}
 .msg-ai.thinking{display:flex;gap:16px;align-items:center}
 @media (prefers-reduced-motion:reduce){.orb,.orb::before,.orb>span{animation:none!important}}
@@ -163,7 +165,7 @@ body.busy .orb{--beat:.9s;--spin:1.8s}
 /* conversa */
 .chat{display:flex;flex-direction:column;min-height:0;min-width:0}
 .scroll{flex:1;overflow-x:hidden;overflow-y:auto;min-height:0}
-.home{max-width:760px;margin:0 auto;padding:9vh 32px 32px;display:grid;gap:24px}
+.home{max-width:760px;margin:0 auto;padding:14vh 32px 32px;display:grid;gap:24px}
 .home{justify-items:center;text-align:center}
 .home>.orb{--s:60px;margin:0 auto 6px}
 .home .sub{margin-inline:auto;max-width:600px;text-wrap:balance}
@@ -501,7 +503,6 @@ dialog::backdrop{background:rgba(10,12,11,.45)}
     <section class="chat" aria-label="Conversa">
       <div class="scroll" id="scroll">
         <div class="home" id="home">
-          <span class="orb" aria-hidden="true"><span class="glow"></span><span class="ring"></span><span class="ring r2"></span><span class="rim"></span><span class="shine"></span></span>
           <p class="hello" id="hello">Olá</p>
           <h1>Que produto você quer lançar?</h1>
           <p class="sub">Me conte o produto e a região. Eu cruzo rebanho, importações e vendas e te mostro onde há espaço, quem já vende e quando o investimento volta.</p>
