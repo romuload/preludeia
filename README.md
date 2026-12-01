@@ -2,7 +2,7 @@
 
 Demonstração navegável do PulsoVet, uma ferramenta de inteligência de mercado veterinário com IA: você pergunta em linguagem comum e recebe um parecer de viabilidade com mercado, crescimento, concorrentes e retorno do investimento.
 
-**Abrir a demonstração:** https://romuload.github.io/Pulsovet/
+**Abrir a demonstração:** https://romuload.github.io/pulsovet/
 
 ## O que dá para fazer
 
