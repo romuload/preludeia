@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Demonstração do PulsoVet: inteligência de mercado veterinário com IA. Exemplo de vacina para bovinos com dados do IBGE e do Comex Stat.">
+<meta property="og:title" content="PulsoVet">
+<meta property="og:description" content="Demonstração do PulsoVet: inteligência de mercado veterinário com IA. Exemplo de vacina para bovinos com dados do IBGE e do Comex Stat.">
+<meta name="theme-color" content="#F6F7F5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23121614'/%3E%3Cpath d='M4 15h5l2-6 3 11 3-8 2 3h5' fill='none' stroke='%23C2255C' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>PulsoVet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Shell: barra lateral rotulada (248) + conversa (440) + parecer como documento ao lado (1fr).
+   Abaixo de 1180 o parecer cobre a conversa; abaixo de 760 a barra vira gaveta.
+   Cor: interface neutra; Eosina só em dado, seleção e no campo de pergunta. */
+:root{
+  --ground:#F6F7F5; --surface:#FFFFFF; --sunk:#EEF0ED; --hover:#E8EBE7; --active:#E3E6E2;
+  --ink:#121614; --ink-2:#575F5A; --ink-3:#7C847F; --line:#E1E4E0; --rule:#D3D8D2;
+  --hue:#C2255C; --hue-soft:#F7E3EA; --hue-ink:#FFFFFF; --hue-glow:#F59BBB; --neg:#B54708;
+  --f:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --t13:13px; --t15:15px; --t16:16px; --t20:20px; --t24:24px; --t32:32px;
+  --r-c:6px; --r-s:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#0F1211;--surface:#161A18;--sunk:#1C211F;--hover:#222826;--active:#28302C;
+  --ink:#E9ECEA;--ink-2:#A6AEA9;--ink-3:#7F8883;--line:#262C29;--rule:#323A36;
+  --hue:#EF5F8E;--hue-soft:#3A1A26;--hue-ink:#14090D;--hue-glow:#FFB3CC;--neg:#F0A15E;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#0F1211;--surface:#161A18;--sunk:#1C211F;--hover:#222826;--active:#28302C;
+  --ink:#E9ECEA;--ink-2:#A6AEA9;--ink-3:#7F8883;--line:#262C29;--rule:#323A36;
+  --hue:#EF5F8E;--hue-soft:#3A1A26;--hue-ink:#14090D;--hue-glow:#FFB3CC;--neg:#F0A15E;color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 var(--t16)/1.55 var(--f);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
+.num,table,.fig b{font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+svg{display:block}
+.vh{position:absolute;left:-9999px}
+
+/* selos de origem: real (com a fonte) e simulado */
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:1;padding:4px 7px;border-radius:4px;white-space:nowrap;vertical-align:middle;font-weight:500}
+.tag.real{background:var(--sunk);color:var(--ink)}
+.tag.real::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.tag.sim{color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule);background:repeating-linear-gradient(135deg,transparent 0 5px,var(--sunk) 5px 6px)}
+
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);height:100%;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+
+/* barra lateral */
+.side{display:flex;flex-direction:column;gap:20px;padding:20px 12px 16px;border-right:1px solid var(--line);min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px;font-weight:700;font-size:18px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.brand svg{width:28px;height:28px;flex:none}
+.new{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:var(--r-c);border:1px solid var(--rule);background:var(--surface);font-weight:600;font-size:var(--t15);transition:background .12s}
+.new:hover{background:var(--hover)}
+.new:active{transform:translateY(1px)}
+.new svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75}
+.side h2{font-size:var(--t13);font-weight:500;color:var(--ink-2);padding:0 8px;margin-bottom:6px}
+.threads{flex:1;overflow:auto;min-height:0}
+.threads button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:var(--r-c);font-size:var(--t15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
+.threads button:hover{background:var(--hover)}
+.threads button[aria-current="true"]{background:var(--active);font-weight:500}
+.threads .empty{padding:8px;font-size:var(--t13);color:var(--ink-2)}
+.base{padding:12px 8px 0;border-top:1px solid var(--line);font-size:var(--t13);color:var(--ink-2);display:grid;gap:2px}
+.base b{color:var(--ink);font-weight:500}
+
+/* área principal */
+.main{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;position:relative}
+.main.split{grid-template-columns:440px minmax(0,1fr)}
+.bar{display:none}
+
+/* conversa */
+.chat{display:flex;flex-direction:column;min-height:0;min-width:0}
+.scroll{flex:1;overflow:auto;min-height:0}
+.home{max-width:760px;margin:0 auto;padding:12vh 32px 32px;display:grid;gap:24px}
+.home h1{font-size:var(--t32);line-height:1.12;letter-spacing:-.025em;font-weight:600}
+.home .sub{color:var(--ink-2);max-width:600px;margin-top:-12px}
+.examples{display:grid;gap:8px;margin-top:16px}
+.examples h2,.cover h2{font-size:var(--t13);font-weight:500;color:var(--ink-2)}
+.asks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:2px 12px;text-align:left;padding:10px 8px;margin:0 -8px;border:0;border-bottom:1px solid var(--line);background:none;min-height:56px;transition:background .12s}
+.ask:hover{background:var(--sunk)}
+.ask:active{transform:translateY(1px)}
+.ask b{font-weight:500;font-size:var(--t15)}
+.ask span{grid-column:1;font-size:var(--t13);color:var(--ink-2)}
+.ask svg{grid-column:2;grid-row:1/span 2;width:16px;height:16px;stroke:var(--ink-3);fill:none;stroke-width:1.75;transition:transform .15s,stroke .15s}
+.ask:hover svg{transform:translateX(3px);stroke:var(--hue)}
+.cover{display:grid;gap:6px;padding-top:8px}
+.cover ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:var(--t13);color:var(--ink-2)}
+.cover li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.cover li .tag{justify-self:start}
+
+.thread{padding:24px 24px 16px;display:grid;gap:20px;max-width:760px;margin:0 auto;width:100%}
+.msg-user{justify-self:end;max-width:88%;background:var(--sunk);padding:10px 14px;border-radius:var(--r-s);font-size:var(--t15)}
+.msg-ai{display:grid;gap:12px;font-size:var(--t15)}
+.who{display:flex;align-items:center;gap:8px;font-size:var(--t13);font-weight:600}
+.who svg{width:20px;height:20px}
+.trace{border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface)}
+.trace summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:var(--t13);font-weight:500;min-height:40px}
+.trace summary::-webkit-details-marker{display:none}
+.trace summary::after{content:"+";color:var(--ink-2);font-size:16px}
+.trace[open] summary::after{content:"−"}
+.trace ol{margin:0;padding:0 14px 12px 34px;display:grid;gap:10px;font-size:var(--t13)}
+.trace li::marker{color:var(--ink-3)}
+.trace li b{font-weight:600}
+.trace li p{color:var(--ink-2);margin-top:2px}
+.doc-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--rule);background:var(--surface);border-radius:var(--r-s);padding:12px 14px;transition:border-color .12s}
+.doc-card:hover{border-color:var(--ink-3)}
+.doc-card[aria-pressed="true"]{border-color:var(--hue)}
+.doc-card>svg{width:20px;height:20px;flex:none;stroke:var(--hue);fill:none;stroke-width:1.75}
+.doc-card b{display:block;font-weight:600}
+.doc-card span span{font-size:var(--t13);color:var(--ink-2)}
+.next{display:flex;flex-wrap:wrap;gap:6px}
+.next button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:var(--t13);min-height:32px}
+.next button:hover{background:var(--hover)}
+.steps ul{margin:0;padding:0;display:grid;gap:6px;font-size:var(--t13);color:var(--ink-2)}
+.steps li{list-style:none;display:flex;align-items:center;gap:8px}
+.steps li::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink-3)}
+.steps li.done::before{background:var(--ink-3)}
+.steps li.now{color:var(--ink)}
+.steps li.now::before{border-color:var(--hue);background:var(--hue)}
+@media (prefers-reduced-motion:no-preference){.steps li.now::before{animation:beat 1s ease-in-out infinite}}
+@keyframes beat{50%{transform:scale(.6)}}
+
+.dock{padding:12px 24px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+.dock-inner{max-width:712px;margin:0 auto}
+/* campo vivo: um brilho em Eosina percorre a borda; acelera no foco e enquanto a análise roda */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.composer{position:relative;display:flex;align-items:flex-end;gap:8px;border:2px solid transparent;border-radius:var(--r-s);padding:10px 10px 10px 16px;
+  background:linear-gradient(var(--surface),var(--surface)) padding-box,
+    conic-gradient(from var(--a),var(--rule) 0deg,var(--rule) 150deg,var(--hue-glow) 230deg,var(--hue) 300deg,var(--hue-glow) 335deg,var(--rule) 360deg) border-box;
+  animation:orbit 5s linear infinite}
+.composer::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 32px -6px var(--hue),0 0 2px 0 var(--hue-glow);opacity:.45;transition:opacity .2s}
+.composer:focus-within{animation-duration:2.6s}
+.composer:focus-within::after{opacity:.9}
+.composer.busy{animation-duration:1.1s}
+.composer.busy::after{opacity:1}
+@keyframes orbit{to{--a:360deg}}
+@media (prefers-reduced-motion:reduce){.composer{animation:none;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(var(--hue),var(--hue)) border-box}}
+.composer textarea{flex:1;border:0;outline:0;background:none;resize:none;min-height:48px;max-height:160px;padding:4px 0;font-size:var(--t16);line-height:1.5}
+.composer textarea::placeholder{color:var(--ink-3)}
+.send{width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:var(--surface);display:grid;place-items:center;flex:none;transition:opacity .12s,transform .1s}
+.send:hover{opacity:.88}
+.send:active{transform:scale(.95)}
+.send:disabled{opacity:.35;cursor:default}
+.send svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.home .composer textarea{min-height:72px}
+.dock-note{font-size:12px;color:var(--ink-3);text-align:center;margin-top:8px}
+
+/* parecer */
+.doc{background:var(--surface);border-left:1px solid var(--line);overflow:auto;min-height:0;min-width:0}
+.doc-head{position:sticky;top:0;z-index:3;background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 32px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;background:var(--sunk);border-radius:var(--r-c);padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:4px;padding:0 12px;height:28px;font-size:var(--t13);font-weight:500;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.tools{display:flex;gap:6px;flex:none}
+.btn{height:32px;padding:0 12px;border-radius:var(--r-c);border:1px solid var(--rule);background:var(--surface);font-size:var(--t13);font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:background .12s;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.75}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn.primary:hover{opacity:.9;background:var(--ink)}
+.back{display:none}
+.paper{max-width:860px;padding:32px 32px 64px;display:grid;gap:56px}
+.lead{display:grid;gap:16px}
+.lead .kind{font-size:var(--t13);color:var(--ink-2);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lead h2{font-size:var(--t24);line-height:1.25;letter-spacing:-.015em;font-weight:600}
+.lead .finding{font-size:var(--t20);line-height:1.4;font-weight:500;letter-spacing:-.01em}
+.lead .finding em{font-style:normal;color:var(--hue)}
+.figs{display:grid;grid-template-columns:1fr 1.15fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fig{padding:16px 16px 16px 0;display:grid;gap:6px;align-content:start}
+.fig+.fig{padding-left:16px;border-left:1px solid var(--line)}
+.fig .lbl{font-size:var(--t13);color:var(--ink-2)}
+.fig b{font-size:var(--t24);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.fig.main b{font-size:var(--t32);color:var(--hue)}
+.fig .src{font-size:12px;color:var(--ink-3)}
+
+.sec{display:grid;gap:16px;scroll-margin-top:72px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.sec h3{font-size:var(--t20);font-weight:600;letter-spacing:-.01em}
+.sec .period{font-size:var(--t13);color:var(--ink-2);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sec .say{font-size:var(--t15)}
+.sec .say b{font-weight:600}
+.sec.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{background:var(--hue-soft)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.sec.flash{animation:none}}
+.note{font-size:var(--t13);color:var(--ink-2)}
+
+/* mapa de oportunidade */
+.opp{display:grid;gap:24px}
+.mapwrap{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.mapside{display:grid;gap:8px;padding-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(8,40px);grid-auto-rows:40px;gap:4px}
+.tile{border:0;border-radius:4px;font-size:12px;font-weight:600;display:grid;place-items:center;padding:0;transition:transform .12s;position:relative}
+.tile:hover{transform:translateY(-1px)}
+.tile[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
+.scale i{display:block;width:96px;height:8px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--hue) 10%,var(--surface)),var(--hue))}
+.picked{font-size:var(--t13);color:var(--ink-2);max-width:260px}
+.picked b{color:var(--ink);font-weight:600}
+.rank table{width:100%}
+.rank tr{cursor:pointer}
+.rank tr:hover td{background:var(--sunk)}
+.rank tr[aria-selected="true"] td:first-child{font-weight:600}
+.rank tr[aria-selected="true"] td:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--hue);margin-right:8px;vertical-align:1px}
+.rank .bar-cell{width:30%}
+.rank .bar-cell i{display:block;height:8px;border-radius:2px;background:var(--hue)}
+
+table{border-collapse:collapse;width:100%;font-size:var(--t13)}
+th{font-weight:500;color:var(--ink-2);text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:bottom}
+td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.neg{color:var(--ink-2)}
+tr.hit td{font-weight:600}
+tr.hit td:last-child{color:var(--hue)}
+.tbl{overflow-x:auto}
+
+.chart text{font:12px var(--f);fill:var(--ink-2)}
+.chart .ann{fill:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.two h4{margin:0 0 4px;font-size:var(--t15);font-weight:600}
+.two .note{margin-bottom:8px}
+.legend{display:flex;gap:16px;font-size:var(--t13);color:var(--ink-2);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;display:inline-block}
+
+.alerts{list-style:none;margin:0;padding:0;display:grid}
+.alerts li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.alerts li:first-child{border-top:1px solid var(--line)}
+.alerts svg{width:16px;height:16px;stroke:var(--hue);fill:none;stroke-width:1.75;margin-top:3px}
+.alerts b{font-weight:600;font-size:var(--t15)}
+.alerts p{grid-column:2;font-size:var(--t13);color:var(--ink-2)}
+.alerts .tag{grid-column:3;grid-row:1}
+
+.share-bar{display:flex;height:12px;border-radius:3px;overflow:hidden;gap:2px;margin:4px 0 4px}
+.share-bar i{display:block;height:100%}
+
+/* retorno */
+.simbox{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+.inputs{display:grid;gap:12px;background:var(--sunk);padding:16px;border-radius:var(--r-s)}
+.profile p{font-size:var(--t13);color:var(--ink-2)}
+.profile p b{color:var(--ink);font-weight:600}
+.field{display:grid;gap:4px}
+.field label{font-size:var(--t13);font-weight:500}
+.field .in{display:flex;align-items:center;height:40px;border:1px solid var(--rule);border-radius:var(--r-c);background:var(--surface);padding:0 10px;gap:6px}
+.field .in:focus-within{border-color:var(--ink-2)}
+.field .in span{font-size:var(--t13);color:var(--ink-2);flex:none}
+.field input{border:0;outline:0;background:none;width:100%;min-width:0;font-variant-numeric:tabular-nums;text-align:right}
+.field .err{font-size:12px;color:var(--neg)}
+.prof-actions{display:flex;gap:6px;flex-wrap:wrap}
+.result{display:grid;gap:12px;min-width:0}
+.payback{display:grid;gap:2px}
+.payback .lbl{font-size:var(--t13);color:var(--ink-2)}
+.payback b{font-size:var(--t32);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.payback b.ok{color:var(--hue)}
+details.months{border-top:1px solid var(--line);padding-top:12px}
+details.months summary{cursor:pointer;font-size:var(--t15);font-weight:500;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px}
+details.months summary::-webkit-details-marker{display:none}
+details.months summary::after{content:"+";font-size:18px;color:var(--ink-2)}
+details.months[open] summary::after{content:"−"}
+
+/* próximo passo: Argus */
+.handoff{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--sunk);border-radius:var(--r-s);padding:20px}
+.handoff p{font-size:var(--t15);max-width:460px}
+.handoff p b{font-weight:600}
+
+.sources ul{margin:0;padding:0;list-style:none}
+.sources li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:var(--t15);align-items:start}
+.sources li>span:first-child{color:var(--ink-2);font-size:var(--t13);padding-top:2px}
+.sources a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--rule)}
+.sources a:hover{text-decoration-color:var(--ink)}
+
+/* formato edital */
+.edital{display:grid;gap:40px}
+.edital ol.secs{margin:0;padding:0;list-style:none;display:grid;gap:40px;counter-reset:s}
+.edital ol.secs>li{counter-increment:s;display:grid;gap:12px}
+.edital ol.secs>li>h3::before{content:counter(s) ". ";color:var(--ink-3)}
+.edital h3{font-size:var(--t20);font-weight:600}
+.edital p{font-size:var(--t15);max-width:68ch}
+.tss{display:grid;gap:10px}
+.ts{display:grid;grid-template-columns:72px minmax(0,1fr) 210px;gap:12px;align-items:center;font-size:var(--t13)}
+.ts b{font-weight:600}
+.ts i{display:block;height:20px;border-radius:3px;min-width:3px}
+.ts span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.edital ul{margin:0;padding-left:1.1em;font-size:var(--t15);display:grid;gap:6px}
+
+/* modal */
+dialog{border:0;border-radius:var(--r-s);padding:0;max-width:560px;width:calc(100% - 32px);background:var(--surface);color:var(--ink);box-shadow:0 24px 64px -16px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,11,.45)}
+.dlg{padding:24px;display:grid;gap:16px}
+.dlg h2{font-size:var(--t20);font-weight:600}
+.dlg dl{margin:0;display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 12px;font-size:var(--t15)}
+.dlg dt{color:var(--ink-2);font-size:var(--t13);padding-top:2px}
+.dlg dd{margin:0}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:8px 14px;border-radius:var(--r-c);font-size:var(--t13);z-index:60}
+
+@media (max-width:1180px){
+  .main.split{grid-template-columns:minmax(0,1fr)}
+  .main.split .doc{position:absolute;inset:0;border-left:0;z-index:5}
+  .back{display:inline-flex}
+}
+@media (max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--ground)}
+  .bar .menu{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:var(--r-c)}
+  .bar .menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75}
+  .bar .brand{padding:0}
+  .bar .plus{margin-left:auto;height:40px}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);background:var(--ground);z-index:30;transform:translateX(-102%);transition:transform .22s ease;padding-top:max(20px,env(safe-area-inset-top,0px))}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.32)}
+  .home{padding:28px 16px 16px;gap:20px}
+  .home h1{font-size:var(--t24)}
+  .asks{grid-template-columns:minmax(0,1fr)}
+  .thread{padding:16px}
+  .dock{padding:8px 12px max(12px,env(safe-area-inset-bottom,0px))}
+  .doc-head{padding:8px 12px;gap:6px}
+  .doc-head .copy-lbl{display:none}
+  .paper{padding:24px 16px 48px;gap:44px}
+  .figs{grid-template-columns:minmax(0,1fr)}
+  .fig,.fig+.fig{padding:12px 0;border-left:0}
+  .fig+.fig{border-top:1px solid var(--line)}
+  .simbox{grid-template-columns:minmax(0,1fr)}
+  .simbox .result{order:-1}
+  .tiles{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:auto}
+  .tile{aspect-ratio:1}
+  .mapwrap>.tiles{flex:1 1 100%}
+  .rank .bar-cell{display:none}
+  .rank th,.rank td{padding-left:6px;padding-right:6px}
+  .sources li{grid-template-columns:minmax(0,1fr);gap:2px}
+  .ts{grid-template-columns:56px minmax(0,1fr) 120px}
+  .dlg dl{grid-template-columns:minmax(0,1fr);gap:2px}
+  .dlg dd{margin-bottom:8px}
+  .threads button,.new{min-height:44px}
+  .next button,.btn{min-height:40px}
+  .seg button{height:34px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <button class="menu" id="menuBtn" aria-label="Abrir análises" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="brand" aria-hidden="true"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="6" fill="var(--ink)"/><path d="M4 15h5l2-6 3 11 3-8 2 3h5" fill="none" stroke="var(--hue)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>PulsoVet</span>
+    <button class="btn plus" id="newTop"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Nova</button>
+  </div>
+
+  <aside class="side" id="side" aria-label="Análises">
+    <a class="brand" href="#" id="homeLink"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--ink)"/><path d="M4 15h5l2-6 3 11 3-8 2 3h5" fill="none" stroke="var(--hue)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>PulsoVet</a>
+    <button class="new" id="newBtn"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Nova análise</button>
+    <div class="threads"><h2>Análises</h2><div id="threadList"></div></div>
+    <div class="base"><b>Dados públicos</b><span>Rebanho bovino · IBGE 2021–2025</span><span>Importação de vacinas · Comex Stat 2021–2025</span></div>
+  </aside>
+
+  <div class="main" id="main">
+    <section class="chat" aria-label="Conversa">
+      <div class="scroll" id="scroll">
+        <div class="home" id="home">
+          <h1>Mercado veterinário</h1>
+          <p class="sub">Pergunte onde está o espaço para um produto, como o mercado cresce, quem já vende e em quanto tempo o investimento volta.</p>
+          <form class="composer" id="homeForm">
+            <label for="homeInput" class="vh">Sua pergunta</label>
+            <textarea id="homeInput" rows="2" placeholder="Ex.: vale lançar uma vacina contra clostridioses para bovinos?"></textarea>
+            <button class="send" type="submit" aria-label="Perguntar"><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+          </form>
+          <div class="examples">
+            <h2>Exemplos prontos</h2>
+            <div class="asks" id="asks">
+              <button class="ask" data-q="Onde está o maior espaço para uma vacina contra clostridioses em bovinos?" data-go="mapa"><b>Onde está o espaço</b><span>Mapa de oportunidade por estado</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+              <button class="ask" data-q="Como o mercado de vacinas para bovinos vem crescendo?" data-go="cresce"><b>Como o mercado cresce</b><span>Rebanho, importação e alertas</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+              <button class="ask" data-q="Quem já vende vacina contra clostridioses no Brasil?" data-go="rivais"><b>Quem já vende</b><span>Concorrentes e registros</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+              <button class="ask" data-q="Em quanto tempo recupero o investimento lançando a vacina no Norte?" data-go="retorno"><b>Em quanto tempo volta</b><span>Retorno com o perfil da empresa</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+            </div>
+          </div>
+          <div class="cover">
+            <h2>Dados usados nas respostas</h2>
+            <ul>
+              <li><span class="tag real">IBGE</span>Rebanho bovino por estado, 2021 a 2025</li>
+              <li><span class="tag real">Comex Stat</span>Importação de vacinas veterinárias, 2021 a 2025</li>
+              <li><span class="tag sim">Simulado</span>Vendas por estado, concorrentes e preços, até conectar as fontes</li>
+            </ul>
+          </div>
+        </div>
+        <div class="thread" id="thread" hidden></div>
+      </div>
+      <div class="dock" id="dock" hidden>
+        <div class="dock-inner">
+          <form class="composer" id="chatForm">
+            <label for="chatInput" class="vh">Sua pergunta</label>
+            <textarea id="chatInput" rows="1" placeholder="Pergunte sobre o mercado veterinário"></textarea>
+            <button class="send" type="submit" aria-label="Perguntar"><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+          </form>
+          <p class="dock-note">Demonstração: toda pergunta abre o exemplo da vacina contra clostridioses em bovinos.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc" id="doc" aria-label="Parecer de viabilidade" hidden>
+      <div class="doc-head">
+        <button class="btn back" id="backBtn"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg>Conversa</button>
+        <div class="seg" role="group" aria-label="Formato">
+          <button id="vParecer" aria-pressed="true">Parecer</button>
+          <button id="vEdital" aria-pressed="false">Edital</button>
+        </div>
+        <div class="tools">
+          <button class="btn" id="copyBtn" aria-label="Copiar tabelas para o Excel"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="8" height="8" rx="1"/><path d="M3 11V3h8"/></svg><span class="copy-lbl">Copiar para Excel</span></button>
+          <button class="btn" id="closeBtn" aria-label="Fechar parecer"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+      </div>
+      <div class="paper" id="paper"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="argus" aria-labelledby="argusTitle">
+  <div class="dlg">
+    <h2 id="argusTitle">Levar para formulação no Argus</h2>
+    <p class="note">O Argus recebe este briefing para propor a formulação. <span class="tag sim">Integração simulada</span></p>
+    <dl id="argusBody"></dl>
+    <div class="acts">
+      <button class="btn" id="argusClose">Fechar</button>
+      <button class="btn primary" id="argusCopy">Copiar briefing</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* =========================================================
+   DADOS REAIS
+   IBGE, Pesquisa da Pecuária Municipal, tabela 3939: efetivo de bovinos por UF, 2021–2025
+   Comex Stat (MDIC): importação de vacinas para medicina veterinária, NCM 3002.30.xx (2021–2022) e 3002.42.xx (2022–2025), US$ FOB
+   ========================================================= */
+const ANOS=[2021,2022,2023,2024,2025];
+const REBANHO=[["MT","Mato Grosso",[32424958,34246313,34075004,32853368,31645874]],["PA","Pará",[23921005,24791060,25040621,25557665,25559452]],["GO","Goiás",[24293954,24410182,23729878,23249931,22494716]],["MG","Minas Gerais",[22856143,22993105,22498415,22064637,22102505]],["MS","Mato Grosso do Sul",[18608503,18433728,18891916,18744820,17946309]],["RO","Rondônia",[15110301,17688225,18162632,18221984,17089633]],["BA","Bahia",[11755096,12526243,13205880,13661600,13792045]],["TO","Tocantins",[10161938,10772509,11313309,11624631,11532757]],["RS","Rio Grande do Sul",[11056530,11932838,12012219,11530056,11403760]],["MA","Maranhão",[8561509,9428128,10128610,10314237,10323144]],["SP","São Paulo",[10718494,11065605,10763360,10732940,10291548]],["PR","Paraná",[8084187,7951680,8774410,8625294,8472972]],["AC","Acre",[4047283,4635381,4908956,5186919,5191559]],["SC","Santa Catarina",[4541890,4484105,4540794,4395639,4250624]],["CE","Ceará",[2607005,2681690,2772173,2860949,2989015]],["RJ","Rio de Janeiro",[2674067,2701143,2765124,2762035,2783227]],["PE","Pernambuco",[2173313,2280130,2460111,2655503,2779499]],["AM","Amazonas",[1496165,2029011,2377089,2609796,2686769]],["ES","Espírito Santo",[2213129,2231036,2179082,2177441,2164541]],["PB","Paraíba",[1371007,1371566,1412480,1472825,1559195]],["RN","Rio Grande do Norte",[1015835,1059926,1173351,1376932,1495747]],["AL","Alagoas",[1321236,1335493,1437589,1388515,1485386]],["SE","Sergipe",[1090821,1121930,1294262,1348720,1479203]],["PI","Piauí",[1421095,1407772,1384189,1371078,1363083]],["RR","Roraima",[937989,1133502,1181553,1286360,1231062]],["DF","Distrito Federal",[85771,85544,83061,81951,76003]],["AP","Amapá",[52768,53691,54842,57887,61413]]];
+const IMPORT_ANO=[147273255,170070239,213811732,227351646,284256267];
+const IMPORT_UF_2025=[["São Paulo",276239224],["Rio Grande do Sul",4945313],["Santa Catarina",2838160],["Paraná",233348],["Minas Gerais",222]];
+const FONTES={
+  IBGE:"https://sidra.ibge.gov.br/tabela/3939",
+  COMEX:"https://comexstat.mdic.gov.br/",
+  MAPA:"https://dados.agricultura.gov.br/dataset/sipeagro/resource/7ce5fac0-9c8f-4e14-82d9-6deab9b5e2e9"
+};
+
+/* =========================================================
+   DADOS SIMULADOS (marcados "Simulado" na tela)
+   Cobertura vacinal por UF, preços, concorrentes, sazonalidade e um dos alertas.
+   ========================================================= */
+const COBERTURA={SP:.90,PR:.88,SC:.90,RS:.85,GO:.82,MS:.84,MG:.80,DF:.85,MT:.72,ES:.70,RJ:.68,TO:.62,BA:.60,PA:.42,RO:.50,AC:.38,AM:.35,RR:.36,AP:.30,MA:.45,PI:.40,CE:.48,RN:.50,PB:.46,PE:.50,AL:.48,SE:.52};
+const SAZON=[5,5,7,10,12,11,8,6,7,11,10,8];             // campanhas de vacinação concentradas em abr–jun e out–nov
+const RIVAIS=[["Empresa A",.31,14,27],["Empresa B",.24,9,24],["Empresa C",.18,7,19],["Empresa D",.11,4,12],["Outras 9 empresas",.16,13,0]];
+const TILE={RR:[2,0],AP:[4,0],AM:[1,1],PA:[3,1],MA:[4,1],CE:[5,1],RN:[6,1],AC:[0,2],RO:[1,2],MT:[2,2],TO:[3,2],PI:[4,2],PE:[5,2],PB:[6,2],MS:[2,3],GO:[3,3],DF:[4,3],BA:[5,3],AL:[6,3],SE:[7,3],SP:[3,4],MG:[4,4],ES:[5,4],PR:[3,5],RJ:[4,5],SC:[3,6],RS:[3,7]};
+
+/* ---------- conferências ---------- */
+const sum=a=>a.reduce((s,x)=>s+x,0);
+console.assert(REBANHO.length===27,"faltam UFs");
+console.assert(Math.abs(sum(IMPORT_UF_2025.map(x=>x[1]))-IMPORT_ANO[4])<1,"importação por UF não fecha com o total de 2025");
+console.assert(Math.abs(sum(RIVAIS.map(r=>r[1]))-1)<1e-9,"participações não somam 100%");
+console.assert(Object.keys(TILE).length===27&&REBANHO.every(r=>COBERTURA[r[0]]!=null&&TILE[r[0]]),"mapa incompleto");
+
+/* ---------- formatos ---------- */
+const nf=d=>new Intl.NumberFormat("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const int=n=>nf(0).format(Math.round(n));
+const brl=(n,d=2)=>(n<0?"−":"")+"R$ "+nf(d).format(Math.abs(n));
+const brl0=n=>brl(n,0);
+const mi=n=>nf(1).format(n/1e6)+" mi";
+const bigBRL=n=>{const a=Math.abs(n),s=n<0?"−":"";if(a>=1e9)return s+"R$ "+nf(2).format(a/1e9)+" bi";if(a>=1e6)return s+"R$ "+nf(1).format(a/1e6)+" mi";if(a>=1e3)return s+"R$ "+nf(0).format(a/1e3)+" mil";return s+"R$ "+nf(0).format(a)};
+const usd=n=>"US$ "+nf(1).format(n/1e6)+" mi";
+const pct=(n,d=1)=>(n>0?"+":n<0?"−":"")+nf(d).format(Math.abs(n))+"%";
+const pctp=(n,d=0)=>nf(d).format(n)+"%";
+const lista=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const REAL=f=>`<span class="tag real">${f}</span>`, SIM=`<span class="tag sim">Simulado</span>`;
+const $=s=>document.querySelector(s);
+
+/* ---------- modelo ---------- */
+const EXEMPLO={investimento:900000,preco:1.40,custo:0.60,participacao:5,rampa:4,despesas:45000,doses:1};
+const KEY="pulsovet.vacina.v1";
+let store={threads:[],active:null,perfil:null,alvo:null};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.threads))store={...store,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+let P={...(store.perfil||EXEMPLO)};
+const UF=Object.fromEntries(REBANHO.map(r=>[r[0],{sigla:r[0],nome:r[1],serie:r[2],reb:r[2][4]}]));
+function estado(s){const u=UF[s],pot=u.reb*P.doses,vend=pot*COBERTURA[s];return {...u,pot,vend,falta:pot-vend,cob:COBERTURA[s]}}
+const todos=()=>REBANHO.map(r=>estado(r[0]));
+const porFalta=()=>todos().sort((a,b)=>b.falta-a.falta);
+let ALVO=store.alvo&&store.alvo.length?store.alvo:porFalta().slice(0,3).map(e=>e.sigla);
+const nomes=a=>a.map(s=>UF[s].nome);
+const rebanhoBR=sum(REBANHO.map(r=>r[2][4]));
+const faltaAlvo=()=>sum(ALVO.map(s=>estado(s).falta));
+
+const H=24, wS=SAZON.map(x=>x/sum(SAZON));
+function simular(p){
+  const anual=faltaAlvo()*p.participacao/100;
+  let saldo=-p.investimento,retorno=null;const linhas=[];
+  for(let m=0;m<H;m++){
+    const ramp=Math.min(1,(m+1)/Math.max(1,p.rampa));
+    const vol=Math.round(anual*wS[m%12]*ramp);
+    const receita=vol*p.preco, margem=vol*(p.preco-p.custo);
+    saldo+=margem-p.despesas;
+    if(retorno===null&&saldo>=0)retorno=m+1;
+    linhas.push({mes:m+1,vol,receita,margem,desp:p.despesas,saldo});
+  }
+  return {linhas,retorno,anual};
+}
+function participacaoMinima(p){
+  if(p.preco<=p.custo)return null;
+  let lo=0,hi=100;if(simular({...p,participacao:hi}).retorno===null)return null;
+  for(let i=0;i<30;i++){const m=(lo+hi)/2;if(simular({...p,participacao:m}).retorno===null)lo=m;else hi=m}
+  return hi;
+}
+
+/* ---------- gráficos ---------- */
+const fitW=(el,max)=>Math.round(Math.max(280,Math.min(max,(el&&el.clientWidth)||max)));
+function niceStep(range,count){const raw=range/count,mag=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/mag;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*mag}
+function cols(vals,labels,{W=380,H=200,fmt=v=>v,unit="",hi=null,aria=""}={}){
+  const L=44,R=4,T=26,B=26,mx=Math.max(...vals),step=niceStep(mx,4),top=Math.ceil(mx/step)*step;
+  const y=v=>T+(top-v)/top*(H-T-B),bw=(W-L-R)/vals.length;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(aria)}">`;
+  for(let v=0;v<=top+1e-9;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"var(--ink-3)":"var(--line)"}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  s+=`<text x="0" y="${T-12}">${unit}</text>`;
+  vals.forEach((v,i)=>{const x=L+i*bw+bw*.2,w=bw*.6;s+=`<rect x="${x}" y="${y(v)}" width="${w}" height="${y(0)-y(v)}" fill="${i===hi?"var(--hue)":"var(--rule)"}"/><text x="${x+w/2}" y="${H-8}" text-anchor="middle">${labels[i]}</text>`;
+    if(i===hi)s+=`<text class="ann" x="${x+w/2}" y="${y(v)-8}" text-anchor="middle">${fmt(v,true)}</text>`});
+  return s+"</svg>";
+}
+function paybackChart(sim,W=420){
+  const Hh=220,L=60,R=4,T=24,B=28,vals=sim.linhas.map(l=>l.saldo);
+  const mn=Math.min(0,...vals),mx=Math.max(0,...vals),step=niceStep((mx-mn)||1,4);
+  const lo=Math.floor(mn/step)*step,hi=Math.ceil(mx/step)*step||step;
+  const y=v=>T+(hi-v)/(hi-lo)*(Hh-T-B),bw=(W-L-R)/vals.length;
+  const k=v=>Math.abs(v)>=1e6?nf(1).format(Math.abs(v)/1e6)+" mi":nf(0).format(Math.abs(v)/1e3)+" mil";
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Saldo acumulado em ${vals.length} meses${sim.retorno?", positivo a partir do mês "+sim.retorno:", negativo em todo o período"}">`;
+  for(let v=lo;v<=hi+1;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"var(--ink-3)":"var(--line)"}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v===0?"0":(v<0?"−":"")+k(v)}</text>`;
+  vals.forEach((v,i)=>{const x=L+i*bw+bw*.15,w=bw*.7,t=Math.min(y(v),y(0)),h=Math.max(1,Math.abs(y(v)-y(0)));
+    s+=`<rect x="${x}" y="${t}" width="${w}" height="${h}" fill="${v>=0?"var(--hue)":"var(--rule)"}"/>`;
+    if((i+1)%(W<400?6:3)===0||i===0)s+=`<text x="${x+w/2}" y="${Hh-8}" text-anchor="middle">${i+1}</text>`});
+  if(sim.retorno){const cx=L+(sim.retorno-.5)*bw;s+=`<text class="ann" x="${Math.max(L+50,Math.min(cx,W-R-56))}" y="${T-8}" text-anchor="middle">Retorno no mês ${sim.retorno}</text>`}
+  return s+"</svg>";
+}
+
+/* ---------- parecer ---------- */
+let VIEW="parecer";
+function renderPaper(){ VIEW==="edital"?renderEdital():renderParecer(); }
+function renderParecer(){
+  const top=porFalta(), t3=top.slice(0,3);
+  const r24=REBANHO.map(r=>r[2][3]), dRO=UF.RO.serie[4]-UF.RO.serie[3];
+  const impV=(IMPORT_ANO[4]/IMPORT_ANO[3]-1)*100, imp5=(IMPORT_ANO[4]/IMPORT_ANO[0]-1)*100;
+  const spShare=IMPORT_UF_2025[0][1]/IMPORT_ANO[4]*100;
+  const rebV=(rebanhoBR/sum(r24)-1)*100;
+  $("#paper").innerHTML=`
+  <div class="lead">
+    <p class="kind">Vacina contra clostridioses · bovinos · Brasil, 2025</p>
+    <h2>O rebanho pede ${nf(0).format(rebanhoBR*P.doses/1e6)} milhões de doses por ano. O maior espaço está em ${lista(nomes(t3.map(e=>e.sigla)))}.</h2>
+    <p class="finding" id="finding"></p>
+  </div>
+  <div class="figs">
+    <div class="fig"><span class="lbl">Rebanho bovino</span><b>${nf(1).format(rebanhoBR/1e6)} mi cabeças</b><span class="src">${REAL("IBGE")} 2025 · ${pct(rebV)} sobre 2024</span></div>
+    <div class="fig main"><span class="lbl">Doses que faltam nos estados escolhidos</span><b id="figFalta">${mi(faltaAlvo())}</b><span class="src">${SIM} por ano · rebanho real × cobertura simulada</span></div>
+    <div class="fig"><span class="lbl">Importação de vacinas veterinárias</span><b>${usd(IMPORT_ANO[4])}</b><span class="src">${REAL("Comex Stat")} 2025 · ${pct(impV,0)} sobre 2024</span></div>
+  </div>
+
+  <section class="sec" id="mapa" tabindex="-1" aria-labelledby="h-mapa">
+    <div class="sec-head"><h3 id="h-mapa">Onde está o espaço</h3><span class="period">Doses que o rebanho pede e o mercado não vende ${REAL("IBGE")} ${SIM}</span></div>
+    <p class="say"><b>${lista(nomes(t3.map(e=>e.sigla)))} somam ${mi(sum(t3.map(e=>e.falta)))} doses por ano sem venda.</b> Toque nos estados para escolher onde lançar; o retorno abaixo acompanha a escolha.</p>
+    <div class="opp">
+      <div class="mapwrap">
+        <div class="tiles" id="tiles" role="group" aria-label="Estados do Brasil"></div>
+        <div class="mapside">
+          <div class="scale"><span>Pouco espaço</span><i></i><span>Muito espaço</span></div>
+          <p class="picked" id="picked"></p>
+        </div>
+      </div>
+      <div class="rank tbl"><table>
+        <thead><tr><th>Estado</th><th>Rebanho</th><th>Cobertura</th><th>Doses que faltam</th><th class="bar-cell"><span class="vh">Proporção</span></th></tr></thead>
+        <tbody id="rankBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="sec" id="cresce" tabindex="-1" aria-labelledby="h-cresce">
+    <div class="sec-head"><h3 id="h-cresce">Como o mercado cresce</h3><span class="period">2021 a 2025</span></div>
+    <p class="say">A importação de vacinas veterinárias <b>quase dobrou em cinco anos (${pct(imp5,0)})</b>, enquanto o rebanho ficou estável. ${nf(0).format(spShare)}% do que entra é registrado em São Paulo, onde estão os importadores; o gado está no Centro-Oeste e no Norte.</p>
+    <div class="two">
+      <div><h4>Importação de vacinas veterinárias</h4><p class="note">US$ milhões FOB por ano ${REAL("Comex Stat")}</p><div id="chImp"></div></div>
+      <div><h4>Rebanho bovino do Brasil</h4><p class="note">Milhões de cabeças ${REAL("IBGE")}</p><div id="chReb"></div></div>
+    </div>
+    <h4 style="margin:8px 0 0;font-size:var(--t15);font-weight:600">Alertas</h4>
+    <ul class="alerts">
+      <li><svg viewBox="0 0 16 16"><path d="M8 2l6 11H2z"/><path d="M8 7v2.5M8 11.2v.1"/></svg><b>Rondônia perdeu ${int(Math.abs(dRO))} cabeças em 2025</b><span class="tag real">IBGE</span><p>${pct((UF.RO.serie[4]/UF.RO.serie[3]-1)*100)} sobre 2024, a maior queda percentual entre os estados com mais de 1 milhão de cabeças. Revise a participação esperada lá.</p></li>
+      <li><svg viewBox="0 0 16 16"><path d="M2 12l4-4 3 3 5-6"/><path d="M10 5h4v4"/></svg><b>Importação de vacinas veterinárias subiu ${nf(0).format(impV)}% em 2025</b><span class="tag real">Comex Stat</span><p>${usd(IMPORT_ANO[4])} contra ${usd(IMPORT_ANO[3])} em 2024. Concorrência importada crescendo.</p></li>
+      <li><svg viewBox="0 0 16 16"><path d="M2 4l4 4 3-3 5 6"/><path d="M10 11h4V7"/></svg><b>Mato Grosso: vendas caíram 9% em outubro de 2026</b>${SIM}<p>Frente a outubro de 2025, fora da campanha habitual. Aparece aqui quando as vendas mensais estiverem conectadas.</p></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="rivais" tabindex="-1" aria-labelledby="h-rivais">
+    <div class="sec-head"><h3 id="h-rivais">Quem já vende</h3><span class="period">${SIM} até conectar a lista do Ministério da Agricultura</span></div>
+    <p class="say"><b>Quatro empresas ficam com 84% das vendas</b> e somam 34 dos 47 registros ativos.</p>
+    <div class="share-bar" aria-hidden="true">${RIVAIS.map((r,i)=>`<i style="width:${r[1]*100}%;background:${["var(--ink)","var(--ink-2)","var(--ink-3)","var(--rule)","var(--line)"][i]}"></i>`).join("")}</div>
+    <div class="tbl"><table>
+      <thead><tr><th>Empresa</th><th>Participação</th><th>Registros ativos</th><th>Estados com venda</th></tr></thead>
+      <tbody>${RIVAIS.map(r=>`<tr><td>${r[0]}</td><td>${pctp(r[1]*100)}</td><td>${r[2]}</td><td>${r[3]||"—"}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="note">Nomes genéricos de propósito. A fonte real é a <a href="${FONTES.MAPA}" target="_blank" rel="noreferrer">lista de produtos veterinários registrados</a>, publicada em dados abertos.</p>
+  </section>
+
+  <section class="sec" id="retorno" tabindex="-1" aria-labelledby="h-retorno">
+    <div class="sec-head"><h3 id="h-retorno">Em quanto tempo volta</h3><span class="period">Primeiros ${H} meses ${SIM}</span></div>
+    <div class="simbox">
+      <form class="inputs" id="simForm" novalidate>
+        <div class="profile"><p id="profLbl"></p></div>
+        ${field("investimento","Investimento inicial","R$",P.investimento,10000)}
+        ${field("preco","Preço líquido por dose","R$",P.preco,0.05)}
+        ${field("custo","Custo por dose","R$",P.custo,0.05)}
+        ${field("participacao","Participação nas doses que faltam","%",P.participacao,0.5)}
+        ${field("rampa","Meses até atingir a participação","meses",P.rampa,1)}
+        ${field("despesas","Despesas comerciais por mês","R$",P.despesas,1000)}
+        ${field("doses","Doses por cabeça ao ano","doses",P.doses,0.1)}
+        <div class="prof-actions"><button type="button" class="btn" id="saveProf">Salvar como perfil da empresa</button><button type="button" class="btn" id="resetProf">Voltar ao exemplo</button></div>
+      </form>
+      <div class="result" id="result"></div>
+    </div>
+  </section>
+
+  <div class="handoff">
+    <p><b>Próximo passo: a formulação.</b> Leve produto, estados, preço e custo máximo por dose para o Argus montar a proposta.</p>
+    <button class="btn primary" id="toArgus">Levar para o Argus</button>
+  </div>
+
+  <section class="sec sources" id="fontes" tabindex="-1" aria-labelledby="h-fontes">
+    <div class="sec-head"><h3 id="h-fontes">Fontes e limites</h3></div>
+    <ul>
+      <li><span>Rebanho bovino</span><span><a href="${FONTES.IBGE}" target="_blank" rel="noreferrer">IBGE, Pesquisa da Pecuária Municipal, tabela 3939</a> · 27 UFs, 2021 a 2025 ${REAL("Real")}</span></li>
+      <li><span>Importação de vacinas</span><span><a href="${FONTES.COMEX}" target="_blank" rel="noreferrer">Comex Stat, MDIC</a> · NCM 3002.30 e 3002.42 (vacinas para medicina veterinária), US$ FOB ${REAL("Real")}</span></li>
+      <li><span>Vendas e cobertura por UF</span><span>Simuladas. Conectar com notas fiscais por estado ou dados de distribuidores ${SIM}</span></li>
+      <li><span>Concorrentes</span><span>Simulados. Conectar com a <a href="${FONTES.MAPA}" target="_blank" rel="noreferrer">lista de produtos veterinários do MAPA</a> ${SIM}</span></li>
+      <li><span>Preços, custos e sazonalidade</span><span>Simulados ou do perfil da empresa ${SIM}</span></li>
+    </ul>
+    <p class="note">A importação inclui todas as vacinas veterinárias, não só as contra clostridioses, que não têm código próprio. Em 2022 o código mudou de 3002.30 para 3002.42; os dois estão somados.</p>
+  </section>`;
+  $("#simForm").addEventListener("input",onSim);
+  $("#saveProf").addEventListener("click",salvarPerfil);
+  $("#resetProf").addEventListener("click",voltarExemplo);
+  $("#toArgus").addEventListener("click",abrirArgus);
+  drawCharts(); renderMapa(); renderResult();
+}
+function field(id,label,unit,val,step){
+  const pre=unit==="R$";
+  return `<div class="field"><label for="f-${id}">${label}</label><div class="in">${pre?"<span>R$</span>":""}<input id="f-${id}" name="${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${val}" aria-describedby="e-${id}">${pre?"":`<span>${unit}</span>`}</div><span class="err" id="e-${id}" aria-live="polite"></span></div>`;
+}
+function drawCharts(){
+  const a=$("#chImp"),b=$("#chReb");
+  if(a)a.innerHTML=cols(IMPORT_ANO.map(v=>v/1e6),ANOS,{W:fitW(a,420),fmt:v=>nf(0).format(v),unit:"US$ mi",hi:4,aria:"Importação de vacinas veterinárias de 2021 a 2025, de US$ 147 milhões a US$ 284 milhões"});
+  if(b)b.innerHTML=cols(ANOS.map((_,i)=>sum(REBANHO.map(r=>r[2][i]))/1e6),ANOS,{W:fitW(b,420),fmt:(v,ann)=>ann?nf(1).format(v):nf(0).format(v),unit:"mi",hi:4,aria:"Rebanho bovino de 2021 a 2025, entre 224,6 e 238,6 milhões de cabeças"});
+}
+function renderMapa(){
+  const est=todos(),mx=Math.max(...est.map(e=>e.falta));
+  $("#tiles").innerHTML=est.map(e=>{const [c,r]=TILE[e.sigla],k=Math.round(8+92*Math.sqrt(e.falta/mx));
+    return `<button class="tile" style="grid-column:${c+1};grid-row:${r+1};background:color-mix(in srgb,var(--hue) ${k}%,var(--surface));color:${k>55?"var(--hue-ink)":"var(--ink)"}" aria-pressed="${ALVO.includes(e.sigla)}" data-uf="${e.sigla}" aria-label="${e.nome}: ${mi(e.falta)} doses que faltam">${e.sigla}</button>`}).join("");
+  const top=porFalta().slice(0,8),m2=top[0].falta;
+  $("#rankBody").innerHTML=top.map(e=>`<tr data-uf="${e.sigla}" aria-selected="${ALVO.includes(e.sigla)}"><td>${e.nome}</td><td>${mi(e.reb)}</td><td>${pctp(e.cob*100)}</td><td>${mi(e.falta)}</td><td class="bar-cell"><i style="width:${(e.falta/m2*100).toFixed(1)}%"></i></td></tr>`).join("");
+  $("#picked").innerHTML=ALVO.length?`Escolhidos: <b>${lista(nomes(ALVO))}</b>`:"Nenhum estado escolhido";
+  if($("#figFalta"))$("#figFalta").textContent=mi(faltaAlvo());
+}
+function toggleUF(s){
+  ALVO=ALVO.includes(s)?ALVO.filter(x=>x!==s):[...ALVO,s];
+  store.alvo=ALVO;save();renderMapa();renderResult();
+}
+function onSim(e){
+  const el=e.target;if(!el.name)return;
+  const v=parseFloat(el.value);$("#e-"+el.name).textContent="";
+  if(!isFinite(v)||v<0){$("#e-"+el.name).textContent="Use um número a partir de zero.";return}
+  if(el.name==="participacao"&&v>100){$("#e-participacao").textContent="A participação vai até 100%.";return}
+  if(el.name==="rampa"&&(v<1||v>H)){$("#e-rampa").textContent=`Use de 1 a ${H} meses.`;return}
+  if(el.name==="doses"&&(v<0.5||v>4)){$("#e-doses").textContent="Use de 0,5 a 4 doses.";return}
+  P[el.name]=v;
+  $("#e-preco").textContent=P.preco<=P.custo?"O preço líquido precisa ser maior que o custo.":"";
+  if(el.name==="doses")renderMapa();
+  renderResult();
+}
+function perfilAtivo(){return store.perfil&&JSON.stringify(store.perfil)===JSON.stringify(P)}
+function renderResult(){
+  const sim=simular(P),minimo=participacaoMinima(P),last=sim.linhas[H-1];
+  let why;
+  if(!ALVO.length)why="Escolha ao menos um estado no mapa.";
+  else if(P.preco<=P.custo)why="Com preço menor ou igual ao custo, cada dose vendida aumenta o prejuízo.";
+  else if(sim.retorno)why=`Vendendo ${mi(sim.anual)} doses por ano em ${lista(ALVO)}, o saldo chega a ${bigBRL(last.saldo)} no mês ${H}.`;
+  else why=minimo!==null?`O saldo fica em ${bigBRL(last.saldo)} no mês ${H}. Para voltar no prazo, a participação precisa chegar a ${nf(1).format(Math.ceil(minimo*10)/10)}%.`:`O saldo fica em ${bigBRL(last.saldo)} e não volta em ${H} meses.`;
+  $("#result").innerHTML=`
+    <div class="payback"><span class="lbl">Retorno do investimento</span><b class="${sim.retorno?"ok":""}">${sim.retorno?"Mês "+sim.retorno:"Acima de "+H+" meses"}</b><p>${why}</p></div>
+    ${paybackChart(sim,fitW($("#result"),520))}
+    <div class="legend"><span><i style="background:var(--rule)"></i>Saldo negativo</span><span><i style="background:var(--hue)"></i>Investimento recuperado</span></div>
+    <details class="months"><summary>Ver mês a mês</summary><div class="tbl"><table>
+      <thead><tr><th>Mês</th><th>Doses</th><th>Receita</th><th>Margem bruta</th><th>Despesas</th><th>Saldo acumulado</th></tr></thead>
+      <tbody>${sim.linhas.map(l=>`<tr class="${l.mes===sim.retorno?"hit":""}"><td>${l.mes}</td><td>${int(l.vol)}</td><td>${brl0(l.receita)}</td><td>${brl0(l.margem)}</td><td>${brl0(-l.desp)}</td><td class="${l.saldo<0?"neg":""}">${brl0(l.saldo)}</td></tr>`).join("")}</tbody>
+    </table></div></details>`;
+  $("#profLbl").innerHTML=perfilAtivo()?"<b>Perfil da empresa</b> · premissas salvas":store.perfil?"<b>Premissas alteradas</b> · diferentes do perfil salvo":"<b>Premissas de exemplo</b> · troque pelas da sua empresa";
+  const f=$("#finding");
+  if(f)f.innerHTML=ALVO.length?`Lançando em ${lista(nomes(ALVO))} com ${nf(1).format(P.participacao)}% das doses que faltam, ${sim.retorno?`o investimento volta no <em>mês ${sim.retorno}</em>`:`o investimento <em>não volta em ${H} meses</em>`}.`:"Escolha os estados no mapa para calcular o retorno.";
+  document.querySelectorAll("[data-ret]").forEach(el=>el.textContent=sim.retorno?`no mês ${sim.retorno}`:`depois de ${H} meses`);
+}
+function salvarPerfil(){store.perfil={...P};save();renderResult();toast("Perfil da empresa salvo. Os próximos pareceres já usam estas premissas.")}
+function voltarExemplo(){P={...EXEMPLO};store.perfil=null;save();renderPaper();toast("Premissas de exemplo restauradas.")}
+
+/* ---------- formato edital ---------- */
+function renderEdital(){
+  const sim=simular(P),tam=rebanhoBR*P.doses,sam=faltaAlvo(),som=sim.anual,mx=tam;
+  const rec24=sum(sim.linhas.map(l=>l.receita));
+  $("#paper").innerHTML=`<div class="edital" id="editalBody">
+    <div class="lead"><p class="kind">Formato para edital de inovação ${SIM} nos valores de mercado e de projeto</p>
+      <h2>Vacina contra clostridioses para bovinos: mercado, estratégia e viabilidade</h2></div>
+    <ol class="secs">
+      <li><h3>Tamanho do mercado</h3>
+        <p>O Brasil tem ${nf(1).format(rebanhoBR/1e6)} milhões de bovinos (IBGE, 2025). Com ${nf(1).format(P.doses)} dose por cabeça ao ano, o mercado total é de ${mi(tam)} doses. Nos estados escolhidos faltam ${mi(sam)} doses por ano; a meta é atender ${mi(som)}.</p>
+        <div class="tss">
+          ${[["Total",tam,"Rebanho do Brasil"],["Acessível",sam,"Doses que faltam em "+ALVO.join(", ")],["Meta",som,nf(1).format(P.participacao)+"% do acessível"]].map((r,i)=>`<div class="ts"><b>${r[0]}</b><i style="width:${Math.max(.6,r[1]/mx*100)}%;background:${i===2?"var(--hue)":i===1?"var(--ink-3)":"var(--rule)"}"></i><span>${mi(r[1])} doses · ${bigBRL(r[1]*P.preco)}</span></div>`).join("")}
+        </div></li>
+      <li><h3>Estratégia regional</h3>
+        <p>Entrada por ${lista(nomes(ALVO))||"estados a definir"}, onde a cobertura estimada é baixa e o rebanho é grande. A importação de vacinas veterinárias cresceu ${nf(0).format((IMPORT_ANO[4]/IMPORT_ANO[0]-1)*100)}% entre 2021 e 2025 (Comex Stat), sinal de demanda atendida de fora.</p></li>
+      <li><h3>Viabilidade econômica</h3>
+        <p>Investimento de ${brl0(P.investimento)}, preço líquido de ${brl(P.preco)} e custo de ${brl(P.custo)} por dose. ${sim.retorno?`O investimento volta no mês ${sim.retorno}`:`O investimento não volta em ${H} meses`}, com receita de ${bigBRL(rec24)} em ${H} meses.</p></li>
+      <li><h3>Riscos e premissas</h3>
+        <ul><li>Cobertura vacinal por estado estimada; conectar a vendas reais antes da submissão.</li><li>Rebanho em queda em parte do Centro-Oeste e em Rondônia (IBGE, 2025).</li><li>Concorrência concentrada: quatro empresas com 84% das vendas (simulado).</li><li>Prazo de registro do produto no Ministério da Agricultura fora do horizonte deste cálculo.</li></ul></li>
+    </ol>
+    <div><button class="btn primary" id="copyEdital">Copiar texto do edital</button></div>
+  </div>`;
+  $("#copyEdital").addEventListener("click",()=>copiar($("#editalBody").innerText,"Texto do edital copiado."));
+}
+
+/* ---------- Argus ---------- */
+function briefing(){
+  const sim=simular(P);
+  return [["Produto","Vacina contra clostridioses · bovinos"],["Estados de entrada",lista(nomes(ALVO))||"—"],["Doses por ano (meta)",mi(sim.anual)],["Preço líquido por dose",brl(P.preco)],["Custo máximo por dose",brl(P.custo)+" para manter o retorno"],["Retorno esperado",sim.retorno?"Mês "+sim.retorno:"Acima de "+H+" meses"],["Origem","Parecer PulsoVet · "+new Date().toLocaleDateString("pt-BR")]];
+}
+function abrirArgus(){
+  $("#argusBody").innerHTML=briefing().map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  const d=$("#argus");if(d.showModal)d.showModal();else d.setAttribute("open","");
+}
+$("#argusClose").addEventListener("click",()=>$("#argus").close());
+$("#argusCopy").addEventListener("click",()=>copiar(briefing().map(r=>r.join(": ")).join("\n"),"Briefing copiado."));
+
+/* ---------- conversa ---------- */
+const STEPS=["Entendendo a pergunta","Lendo o rebanho bovino do IBGE","Lendo importações no Comex Stat","Estimando vendas por estado","Montando o parecer"];
+function traceHTML(){
+  const t=porFalta().slice(0,3);
+  return `<details class="trace"><summary>Como cheguei nesta resposta · 6 etapas</summary><ol>
+    <li><b>Produto e código</b> ${REAL("Comex Stat")}<p>Vacina para clostridioses em bovinos fica em “outras vacinas para medicina veterinária”, NCM 3002.42.90.</p></li>
+    <li><b>Rebanho por estado</b> ${REAL("IBGE")}<p>${nf(1).format(rebanhoBR/1e6)} milhões de cabeças em 2025, 27 estados.</p></li>
+    <li><b>Doses que o rebanho pede</b> ${SIM}<p>${nf(1).format(P.doses)} dose por cabeça ao ano, premissa editável.</p></li>
+    <li><b>Doses já vendidas</b> ${SIM}<p>Cobertura estimada por estado. Maior espaço: ${lista(t.map(e=>e.sigla))}.</p></li>
+    <li><b>Concorrentes</b> ${SIM}<p>Participação e registros; a fonte real é a lista do Ministério da Agricultura.</p></li>
+    <li><b>Retorno</b> ${SIM}<p>${perfilAtivo()?"Premissas do perfil da empresa.":"Premissas de exemplo."}</p></li>
+  </ol></details>`;
+}
+function answerHTML(){
+  const sim=simular(P),t=porFalta().slice(0,3);
+  return `<div class="msg-ai">
+    <span class="who"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--ink)"/><path d="M4 15h5l2-6 3 11 3-8 2 3h5" fill="none" stroke="var(--hue)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>PulsoVet</span>
+    <p>O Brasil tem <b>${nf(1).format(rebanhoBR/1e6)} milhões de bovinos</b> (IBGE, 2025). O maior espaço para uma vacina contra clostridioses está em <b>${lista(nomes(t.map(e=>e.sigla)))}</b>: ${mi(sum(t.map(e=>e.falta)))} doses por ano que o rebanho pede e o mercado ainda não vende, pela cobertura simulada.</p>
+    <p>Com as premissas atuais, o investimento volta <b data-ret>${sim.retorno?"no mês "+sim.retorno:"depois de "+H+" meses"}</b>.</p>
+    ${traceHTML()}
+    <button class="doc-card" data-open="figs" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h4"/></svg><span><b>Parecer de viabilidade</b><span>Vacina contra clostridioses · bovinos · 5 seções</span></span></button>
+    <div class="next" aria-label="Continuar">
+      <button data-open="mapa">Onde lançar primeiro?</button>
+      <button data-open="rivais">Quem já vende?</button>
+      <button data-open="retorno" data-share="8">E com 8% de participação?</button>
+    </div>
+  </div>`;
+}
+let busy=false,docOpen=false;
+function renderThreads(){
+  const l=$("#threadList");
+  if(!store.threads.length){l.innerHTML=`<p class="empty">As análises que você abrir ficam aqui.</p>`;return}
+  l.innerHTML=store.threads.map(t=>`<button data-thread="${t.id}" aria-current="${t.id===store.active}">${esc(t.title)}</button>`).join("");
+}
+function renderThread(){
+  const t=store.threads.find(x=>x.id===store.active),home=!t;
+  $("#home").hidden=!home;$("#thread").hidden=home;$("#dock").hidden=home;
+  if(home){closeDoc();renderThreads();return}
+  $("#thread").innerHTML=t.msgs.map(m=>m.role==="user"?`<p class="msg-user">${esc(m.text)}</p>`:answerHTML()).join("")+(busy?`<div class="msg-ai steps"><ul id="stepList">${STEPS.map((s,i)=>`<li class="${i?"":"now"}">${s}</li>`).join("")}</ul></div>`:"");
+  renderThreads();markOpen();
+}
+const newId=()=>Math.random().toString(36).slice(2,10);
+async function ask(text,go){
+  text=text.trim();if(!text||busy)return;
+  let t=store.threads.find(x=>x.id===store.active);
+  if(!t){t={id:newId(),title:text,msgs:[]};store.threads.unshift(t);store.active=t.id}
+  t.msgs.push({role:"user",text});busy=true;setBusy(true);save();renderThread();toBottom();
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for(let i=1;i<=STEPS.length;i++){await new Promise(r=>setTimeout(r,reduce?120:420));document.querySelectorAll("#stepList li").forEach((el,j)=>el.className=j<i?"done":j===i?"now":"")}
+  t.msgs.push({role:"ai"});busy=false;setBusy(false);save();renderThread();toBottom();openDoc(go||"figs");
+}
+function setBusy(b){document.querySelectorAll(".send").forEach(x=>x.disabled=b);document.querySelectorAll(".composer").forEach(x=>x.classList.toggle("busy",b))}
+function toBottom(){const s=$("#scroll");s.scrollTop=s.scrollHeight}
+function setView(v){VIEW=v;$("#vParecer").setAttribute("aria-pressed",String(v==="parecer"));$("#vEdital").setAttribute("aria-pressed",String(v==="edital"));renderPaper();$("#doc").scrollTop=0}
+function openDoc(go){
+  docOpen=true;$("#doc").hidden=false;$("#main").classList.add("split");markOpen();
+  if(VIEW!=="parecer"||!$("#paper").childElementCount){VIEW="parecer";$("#vParecer").setAttribute("aria-pressed","true");$("#vEdital").setAttribute("aria-pressed","false");renderPaper()}else{drawCharts();renderResult()}
+  const target=document.getElementById(go);
+  requestAnimationFrame(()=>{const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!target){$("#doc").scrollTop=0;return}
+    target.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});target.focus({preventScroll:true});target.classList.remove("flash");void target.offsetWidth;target.classList.add("flash")});
+}
+function closeDoc(){docOpen=false;$("#doc").hidden=true;$("#main").classList.remove("split");markOpen()}
+function markOpen(){document.querySelectorAll(".doc-card").forEach(c=>c.setAttribute("aria-pressed",String(docOpen)))}
+function goHome(){store.active=null;save();renderThread();closeSide();$("#homeInput").focus()}
+function closeSide(){$("#side").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false")}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+async function copiar(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){toast("Não foi possível copiar daqui. Selecione o texto e copie.")}}
+
+/* ---------- eventos ---------- */
+$("#homeForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#homeInput").value;$("#homeInput").value="";ask(v)});
+$("#chatForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#chatInput").value;$("#chatInput").value="";ask(v)});
+for(const id of["#homeInput","#chatInput"])$(id).addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
+$("#asks").addEventListener("click",e=>{const b=e.target.closest(".ask");if(b)ask(b.dataset.q,b.dataset.go)});
+$("#thread").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;
+  if(b.dataset.share){P.participacao=+b.dataset.share;const f=$("#f-participacao");if(f){f.value=P.participacao;renderResult()}}
+  openDoc(b.dataset.open)});
+$("#paper").addEventListener("click",e=>{const t=e.target.closest("[data-uf]");if(t)toggleUF(t.dataset.uf)});
+$("#threadList").addEventListener("click",e=>{const b=e.target.closest("[data-thread]");if(!b)return;store.active=b.dataset.thread;save();renderThread();closeSide();openDoc("figs")});
+$("#newBtn").addEventListener("click",goHome);$("#newTop").addEventListener("click",goHome);
+$("#homeLink").addEventListener("click",e=>{e.preventDefault();goHome()});
+$("#closeBtn").addEventListener("click",closeDoc);$("#backBtn").addEventListener("click",closeDoc);
+$("#vParecer").addEventListener("click",()=>setView("parecer"));$("#vEdital").addEventListener("click",()=>setView("edital"));
+$("#menuBtn").addEventListener("click",()=>{const o=$("#side").classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",String(o));if(o)$("#newBtn").focus()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#argus").open){if($("#side").classList.contains("open"))closeSide();else if(docOpen&&innerWidth<=1180)closeDoc()}});
+document.addEventListener("click",e=>{if($("#side").classList.contains("open")&&!e.target.closest("#side")&&!e.target.closest("#menuBtn"))closeSide()});
+$("#copyBtn").addEventListener("click",()=>{
+  const sim=simular(P);
+  const rows=[["Estado","Rebanho 2025 (IBGE)","Cobertura (simulada)","Doses que faltam (simulado)"],...porFalta().map(e=>[e.nome,e.reb,nf(2).format(e.cob),Math.round(e.falta)]),[],["Ano","Importação de vacinas veterinárias US$ FOB (Comex Stat)"],...ANOS.map((a,i)=>[a,IMPORT_ANO[i]]),[],["Mês","Doses","Receita (R$)","Margem bruta (R$)","Despesas (R$)","Saldo acumulado (R$)"],...sim.linhas.map(l=>[l.mes,l.vol,nf(2).format(l.receita),nf(2).format(l.margem),nf(2).format(-l.desp),nf(2).format(l.saldo)])];
+  copiar(rows.map(r=>r.join("\t")).join("\n"),"Tabelas copiadas. Cole no Excel.");
+});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(docOpen&&VIEW==="parecer"&&$("#chImp")){drawCharts();renderResult()}},150)});
+
+/* ---------- início ---------- */
+renderThread();
+if(store.active)openDoc("figs");
+</script>
+</body>
+</html>
